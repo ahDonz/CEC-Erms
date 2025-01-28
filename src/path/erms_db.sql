@@ -1,0 +1,264 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Host: 127.0.0.1
+-- Generation Time: Jan 28, 2025 at 09:04 PM
+-- Server version: 10.4.28-MariaDB
+-- PHP Version: 8.2.4
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `erms_db`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `buildings`
+--
+
+CREATE TABLE `buildings` (
+  `building_id` int(11) NOT NULL,
+  `building_name` varchar(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `buildings`
+--
+
+INSERT INTO `buildings` (`building_id`, `building_name`) VALUES
+(1, 'High School Building'),
+(2, 'Annex Building'),
+(3, 'College Building'),
+(4, 'Gaisano Building'),
+(5, 'Kinder Building');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cec_account`
+--
+
+CREATE TABLE `cec_account` (
+  `id` int(11) NOT NULL,
+  `account_username` varchar(50) NOT NULL,
+  `account_email` varchar(100) NOT NULL,
+  `account_password` varchar(255) NOT NULL,
+  `role` varchar(50) NOT NULL,
+  `org_id` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `cec_account`
+--
+
+INSERT INTO `cec_account` (`id`, `account_username`, `account_email`, `account_password`, `role`, `org_id`) VALUES
+(1, 'Admin', 'CecErmsystem@gmail.com', '123', 'super', NULL),
+(2, 'orgs_admin', 'orgsAdmin@gmail.com', '123', 'admin', NULL),
+(3, 'Atalaya Republication', 'Atalaya_Publication@gmail.com', '123', 'orgs', 1),
+(4, 'Kahayag Dance Company', 'kahayagdancecompany@gmail.com', '123', 'orgs', 2),
+(5, 'Obon de Tentro Chorale', 'obondetentrochorale@gmail.com', '123', 'orgs', 3),
+(6, 'Task-Force', 'taskforce@gmail.com', '123', 'orgs', 4),
+(7, 'Multi-Faith', 'multifaith@gmail.com', '123', 'orgs', 5),
+(8, 'Leadership Training Program', 'leadershiptrainingprogram@gmail.com', '123', 'orgs', 6),
+(9, 'Sports Program', 'sportsprogram@gmail.com', '123', 'dept', 7),
+(10, 'Student Supreme Government', 'ssa@gmail.com', '123', 'orgs', 8),
+(11, 'Chorale', 'chorale@gmail.com', '123', 'orgs', 9),
+(12, 'Marching Band', 'marchingBand@gmail.com', '123', 'orgs', 10),
+(40, 'Esport', 'esport@gmail.com', '123', 'orgs', 40);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `orgs_member`
+--
+
+CREATE TABLE `orgs_member` (
+  `id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `position` varchar(255) NOT NULL,
+  `course_year` varchar(50) DEFAULT NULL,
+  `email` varchar(255) NOT NULL,
+  `phone_number` varchar(20) DEFAULT NULL,
+  `address` text DEFAULT NULL,
+  `image` varchar(255) DEFAULT NULL,
+  `orgs_id` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `orgs_member`
+--
+
+INSERT INTO `orgs_member` (`id`, `name`, `position`, `course_year`, `email`, `phone_number`, `address`, `image`, `orgs_id`) VALUES
+(1, 'asd', '123', '123', 'atalaya@gmail.com', '123', '123', 'uploads/default.png', 1),
+(2, 'asd', 'seas', '123', 'asdsd@gmaol.cpom', 'asdas', 'asdsadas', 'uploads/default.png', 4),
+(3, '123', 'asd13', '123', 'asd@asd', 'asd', 'asd', 'uploads/default.png', 4),
+(5, 'asd', 'writer', '123', '123@gasd', '123', '123', 'uploads/default.png', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `orgs_position`
+--
+
+CREATE TABLE `orgs_position` (
+  `position_id` int(11) NOT NULL,
+  `organization_id` int(11) DEFAULT NULL,
+  `position_name` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `orgs_position`
+--
+
+INSERT INTO `orgs_position` (`position_id`, `organization_id`, `position_name`) VALUES
+(3, 1, 'qasd'),
+(4, 4, 'seas'),
+(5, 4, 'asd13'),
+(6, 1, 'writer');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `orgs_user`
+--
+
+CREATE TABLE `orgs_user` (
+  `id` int(11) NOT NULL,
+  `organization_name` varchar(100) NOT NULL,
+  `organization_coordinator` varchar(100) DEFAULT NULL,
+  `organization_email` varchar(100) NOT NULL,
+  `img_org` varchar(255) DEFAULT NULL,
+  `organization_details` text DEFAULT NULL,
+  `organization_mission` text DEFAULT NULL,
+  `organization_vision` text DEFAULT NULL,
+  `organization_goal` text DEFAULT NULL,
+  `org_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `orgs_user`
+--
+
+INSERT INTO `orgs_user` (`id`, `organization_name`, `organization_coordinator`, `organization_email`, `img_org`, `organization_details`, `organization_mission`, `organization_vision`, `organization_goal`, `org_id`) VALUES
+(1, 'Atalaya Republication', 'Atalaya Coordinator', 'Atalaya_Publication@gmail.com', 'atalaya.jpg', 'Details about Atalaya Republication', 'Mission of Atalaya Republication', 'Vision of Atalaya Republication', 'Goal of Atalaya Republication', 1),
+(2, 'Kahayag Dance Company', 'Kahayag Coordinator', 'kahayagdancecompany@gmail.com', 'kahayag.jpg', 'Details about Kahayag Dance Company', 'Mission of Kahayag Dance Company', 'Vision of Kahayag Dance Company', 'Goal of Kahayag Dance Company', 2),
+(3, 'Obon de Tentro Chorale', 'Obon Coordinator', 'obondetentrochorale@gmail.com', 'obra.jpg', 'Details about Obon de Tentro Chorale', 'Mission of Obon de Tentro Chorale', 'Vision of Obon de Tentro Chorale', 'Goal of Obon de Tentro Chorale', 3),
+(4, 'Task-Force', 'TaskForce Coordinator', 'taskforce@gmail.com', 'taskforce.jpg', 'Details about Task-Force', 'Mission of Task-Force', 'Vision of Task-Force', 'Goal of Task-Force', 4),
+(5, 'Multi-Faith', 'Multi-Faith Coordinator', 'multifaith@gmail.com', 'multifaith.jpg', 'Details about Multi-Faith', 'Mission of Multi-Faith', 'Vision of Multi-Faith', 'Goal of Multi-Faith', 5),
+(6, 'Leadership Training Program', 'Leadership Coordinator', 'leadershiptrainingprogram@gmail.com', 'leadership.jpg', 'Details about Leadership Training Program', 'Mission of Leadership Training Program', 'Vision of Leadership Training Program', 'Goal of Leadership Training Program', 6),
+(7, 'Sports Program', 'Sports Coordinator', 'sportsprogram@gmail.com', 'atalaya.jpg', 'Details about Sports Program', 'Mission of Sports Program', 'Vision of Sports Program', 'Goal of Sports Program', 7),
+(8, 'Student Supreme Government', 'SSG Coordinator', 'ssa@gmail.com', 'supreme.jpg', 'Details about Student Supreme Government', 'Mission of Student Supreme Government', 'Vision of Student Supreme Government', 'Goal of Student Supreme Government', 8),
+(9, 'Chorale', 'Chorale Coordinator', 'chorale@gmail.com', 'chorale.jpg', 'Details about Chorale', 'Mission of Chorale', 'Vision of Chorale', 'Goal of Chorale', 9),
+(10, 'Marching Band', 'Marching Band Coordinator', 'marchingBand@gmail.com', 'band.jpg', 'Details about Marching Band', 'Mission of Marching Band', 'Vision of Marching Band', 'Goal of Marching Band', 10),
+(40, 'Esport', 'Esport Coordinator', 'esport@gmail.com', 'hat.jpg', NULL, NULL, NULL, NULL, 40);
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `buildings`
+--
+ALTER TABLE `buildings`
+  ADD PRIMARY KEY (`building_id`);
+
+--
+-- Indexes for table `cec_account`
+--
+ALTER TABLE `cec_account`
+  ADD PRIMARY KEY (`id`);
+ALTER TABLE `cec_account` ADD FULLTEXT KEY `account_username` (`account_username`,`account_email`);
+
+--
+-- Indexes for table `orgs_member`
+--
+ALTER TABLE `orgs_member`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `email` (`email`),
+  ADD KEY `idx_orgs_id` (`orgs_id`);
+
+--
+-- Indexes for table `orgs_position`
+--
+ALTER TABLE `orgs_position`
+  ADD PRIMARY KEY (`position_id`),
+  ADD KEY `organization_id` (`organization_id`);
+
+--
+-- Indexes for table `orgs_user`
+--
+ALTER TABLE `orgs_user`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `org_id` (`org_id`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `buildings`
+--
+ALTER TABLE `buildings`
+  MODIFY `building_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `cec_account`
+--
+ALTER TABLE `cec_account`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+
+--
+-- AUTO_INCREMENT for table `orgs_member`
+--
+ALTER TABLE `orgs_member`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `orgs_position`
+--
+ALTER TABLE `orgs_position`
+  MODIFY `position_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `orgs_user`
+--
+ALTER TABLE `orgs_user`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `orgs_member`
+--
+ALTER TABLE `orgs_member`
+  ADD CONSTRAINT `orgs_member_ibfk_1` FOREIGN KEY (`id`) REFERENCES `orgs_user` (`id`);
+
+--
+-- Constraints for table `orgs_position`
+--
+ALTER TABLE `orgs_position`
+  ADD CONSTRAINT `orgs_position_ibfk_1` FOREIGN KEY (`organization_id`) REFERENCES `orgs_user` (`id`);
+
+--
+-- Constraints for table `orgs_user`
+--
+ALTER TABLE `orgs_user`
+  ADD CONSTRAINT `orgs_user_ibfk_1` FOREIGN KEY (`org_id`) REFERENCES `cec_account` (`id`);
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
