@@ -1,0 +1,76 @@
+<?php
+// Step 1: Check if the form is submitted
+if (isset($_POST['submit'])) {
+    // Step 2: Retrieve form data
+    $account_username = $_POST['account_username'];
+    $account_email = $_POST['account_email'];
+    $account_password = $_POST['account_password'];
+
+    // Step 3: Hash the password
+    $hashed_password = password_hash($account_password, PASSWORD_DEFAULT);
+
+    // Step 4: Connect to the database
+    $conn = new mysqli("localhost", "root", "", "cec_ermsystem_db");
+    if ($conn->connect_error) {
+        die("Connection failed: " . $conn->connect_error);
+    }
+
+    // Step 5: Start the transaction to ensure atomicity
+    $conn->begin_transaction();
+
+    try {
+        // Step 6: Insert account into cec_account table
+        $sql_account = "INSERT INTO cec_account (account_username, account_email, account_password, role, org_id)
+                        VALUES ('$account_username', '$account_email', '$hashed_password', 'orgs', NULL)";
+        $conn->query($sql_account);
+
+        // Step 7: Get the last inserted account ID
+        $account_id = $conn->insert_id;
+
+        // Step 8: Insert into orgs_user table with the new org_id
+        $sql_orgs_user = "INSERT INTO orgs_user (id, organization_name, organization_coordinator, organization_email, org_id)
+                          VALUES ('$account_id', '$account_username', '$account_username Coordinator', '$account_email', '$account_id')";
+        $conn->query($sql_orgs_user);
+
+        // Step 9: Update org_id in cec_account table with the newly inserted org_id
+        $sql_update_org_id = "UPDATE cec_account SET org_id = '$account_id' WHERE id = '$account_id'";
+        $conn->query($sql_update_org_id);
+
+        // Step 10: Commit the transaction to finalize the changes
+        $conn->commit();
+        echo "Account and organization created successfully!";
+    } catch (Exception $e) {
+        // Step 11: If any error occurs, rollback the transaction
+        $conn->rollback();
+        echo "Failed: " . $e->getMessage();
+    }
+
+    // Step 12: Close the database connection
+    $conn->close();
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account</title>
+</head>
+<body>
+    <!-- Step 13: Form for creating an account -->
+    <h2>Create Account</h2>
+    <form method="POST" action="">
+        <label for="account_username">Username:</label><br>
+        <input type="text" id="account_username" name="account_username" required><br><br>
+
+        <label for="account_email">Email:</label><br>
+        <input type="email" id="account_email" name="account_email" required><br><br>
+
+        <label for="account_password">Password:</label><br>
+        <input type="password" id="account_password" name="account_password" required><br><br>
+
+        <input type="submit" name="submit" value="Create Account">
+    </form>
+</body>
+</html>
