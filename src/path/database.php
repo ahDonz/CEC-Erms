@@ -1,6 +1,6 @@
 <?php
 $host = 'localhost';
-$dbname = 'cec_db';
+$dbname = 'erms_db';
 $username = 'root';
 $password = '';
 
@@ -10,4 +10,8 @@ try {
 } catch (PDOException $e) {
     echo "Connection failed: " . $e->getMessage();
 }
+
+
+
 ?>
+

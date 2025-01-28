@@ -1,10 +1,13 @@
 <?php
-    include './path/database.php';
+    include './src/path/database.php';
     $query = "SELECT * FROM orgs_user";
     $stmt = $conn->prepare($query);
     $stmt->execute();
     
     $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    session_start();
+
+
     ?>
 <style>
     .unique-tab-container {

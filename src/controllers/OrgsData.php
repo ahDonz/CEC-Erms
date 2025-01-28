@@ -1,5 +1,5 @@
 <?php
-require_once './path/database.php'; 
+require_once './src/path/database.php'; 
 
 class orgsData {
     private $db;

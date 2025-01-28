@@ -1,5 +1,5 @@
 <?php
-require_once './path/database.php';
+require_once './src/path/database.php';
 require_once './src/controllers/OrgsData.php';
 
 session_start();

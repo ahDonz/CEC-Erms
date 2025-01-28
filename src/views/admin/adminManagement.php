@@ -1,4 +1,13 @@
-<?php include './public/component/header.php'; ?>
+<?php include './public/component/header.php';
+session_start();
+
+// Check if the user is logged in and has the correct role
+if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SESSION['role'] !== 'admin' && $_SESSION['role'] !== 'super')) {
+    header("Location: router.php?page=login");
+    exit();
+}
+
+?>
 
 <div class="admin_container">
   <?php include './public/includes/sideBar-Admin.php'; ?>

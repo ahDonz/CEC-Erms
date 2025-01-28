@@ -1,69 +1,63 @@
 <?php
-    include './path/database.php';
+include './src/path/database.php';
+session_start();
+
+// Check if the user is logged in and has the correct role
+if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'admin' && $_SESSION['role'] !== 'super')) {
+    header("Location: router.php?page=login");
+    exit();
+}
+
+// Get the user's role
+$userRole = $_SESSION['role'];
+try {
     $query = "SELECT * FROM orgs_user";
     $stmt = $conn->prepare($query);
     $stmt->execute();
-    
+
     $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    ?>
-<style>
-    .unique-tab-container {
-        margin-top: 20px;
+
+    if (!$organizations) {
+        $organizations = []; 
     }
 
-    .unique-tab-btn {
-        padding: 10px 20px;
-        cursor: pointer;
-        font-weight: bold;
-        background-color: #f1f1f1;
-        border: 1px solid #ccc;
-        margin-right: 5px;
-    }
+} catch (PDOException $e) {
+    echo "Error: " . $e->getMessage();
+}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name'])) {
+    $organization_name = $_POST['organization_name'];
 
-    .unique-tab-btn.active {
-        background-color: #007bff;
-        color: white;
-    }
+    try {
+        $query = "SELECT id FROM orgs_user WHERE organization_name = ?";
+        $stmt = $conn->prepare($query);
+        $stmt->execute([$organization_name]);
+        $org = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    .unique-tab-content {
-        padding: 20px;
-        margin-top: 20px;
-        border: 1px solid #ccc;
-        border-top: none;
-    }
+        if ($org) {
+            $query = "SELECT * FROM orgs_member WHERE orgs_id = ?";
+            $stmt = $conn->prepare($query);
+            $stmt->execute([$org['id']]);  
+            $members = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    .unique-tab-pane {
-        display: none;
+            if ($members) {
+                echo json_encode($members); 
+            } else {
+                echo json_encode([]); // Return empty array if no members
+            }
+        } else {
+            echo json_encode(['error' => 'Organization not found']);
+        }
+    } catch (PDOException $e) {
+        // In case of an error, send an error response as JSON
+        echo json_encode(['error' => 'Database query failed: ' . $e->getMessage()]);
     }
+    exit;
+}
 
-    .unique-tab-pane.active {
-        display: block;
-    }
 
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
+?>
 
-    th, td {
-        padding: 10px;
-        text-align: left;
-    }
-
-    th {
-        background-color:#007bff;
-        color: white;
-        
-    }
-
-    button {
-        padding: 5px 10px;
-        cursor: pointer;
-    }
-</style>
-
-    
-    <?php include './public/component/header.php'?>
+<?php include './public/component/header.php'?>
         <div class="admin_container">
             <?php include './public/includes/sideBar-Admin.php' ?>
             <div class="admin_main">
@@ -91,43 +85,17 @@
                         </div>
 
                         <div class="unique-tab-container">
-                            <button class="unique-tab-btn active" data-tab="history-tab">History</button>
-                            <button class="unique-tab-btn" data-tab="members-tab">Members</button> <!-- New Tab -->
+                            <button class="unique-tab-btn active" data-tab="members-tab">Members</button> <!-- New Tab -->
+                            <?php if ($userRole !== 'orgs' && $userRole !== 'admin'): ?>
+                                <button class="unique-tab-btn " data-tab="history-tab" id="history-tab-btn">History</button>
+                            <?php endif; ?>
                         </div>
 
                         <div class="unique-tab-content">
-                            <!-- History Tab -->
-                            <div id="history-tab" class="unique-tab-pane active">
-                                <table border="1">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Event Name</th>
-                                            <th>Building Name</th>
-                                            <th>Location</th>
-                                            <th>Status</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>1</td>
-                                            <td>Annual General Assembly</td>
-                                            <td>High School Building</td>
-                                            <td>Room 101</td>
-                                            <td>Upcoming</td>
-                                            <td><button><i class="fas fa-eye"></i> View</button></td>
-                                        </tr>
-                                        <!-- Repeat other rows -->
-                                    </tbody>
-                                </table>
-                            </div>
 
-                            <!-- Details Tab -->
-                           
                             <!-- Members Tab -->
-                            <div id="members-tab" class="unique-tab-pane">
-                                <table border="1">
+                            <div id="members-tab" class="unique-tab-pane active ">
+                                <table>
                                     <thead>
                                         <tr>
                                             <th>#</th>
@@ -137,25 +105,39 @@
                                             <th>Contact</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>1</td>
-                                            <td>John Doe</td>
-                                            <td>President</td>
-                                            <td>john.doe@example.com</td>
-                                            <td>123-456-7890</td>
-                                        </tr>
-                                        <tr>
-                                            <td>2</td>
-                                            <td>Jane Smith</td>
-                                            <td>Secretary</td>
-                                            <td>jane.smith@example.com</td>
-                                            <td>987-654-3210</td>
-                                        </tr>
-                                        <!-- Add more rows as needed -->
+                                    <tbody id="members-list">
+                                        <!-- Rows will be dynamically populated -->
                                     </tbody>
                                 </table>
                             </div>
+                            <?php if ($userRole !== 'orgs' && $userRole !== 'admin'): ?>
+                                <!-- History Tab -->
+                                <div id="history-tab" class="unique-tab-pane ">
+                                    <table border="1">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Event Name</th>
+                                                <th>Building Name</th>
+                                                <th>Location</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>Annual General Assembly</td>
+                                                <td>High School Building</td>
+                                                <td>Room 101</td>
+                                                <td>Upcoming</td>
+                                                <td><button><i class="fas fa-eye"></i> View</button></td>
+                                            </tr>
+                                            <!-- Repeat other rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     </div>  
 
@@ -175,48 +157,28 @@
 
                         </div>
                         <div class="orgs-list">
-                        <?php foreach ($organizations as $org): ?>
-                            <div class="list" 
-                                orgsName-data="<?php echo htmlspecialchars($org['organization_name']); ?>"
-                                orgsCoodinator-data="<?php echo htmlspecialchars($org['organization_coordinator']); ?>"
-                                orgsDetals-data="<?php echo htmlspecialchars($org['organization_details']); ?>"
-                                orgsMission-data="<?php echo htmlspecialchars($org['organization_mission']); ?>"
-                                orgsVision-data="<?php echo htmlspecialchars($org['organization_vision']); ?>"
-                                orgsGoal-data="<?php echo htmlspecialchars($org['organization_goal']); ?>"
-                                orgsImg-data="<?php echo !empty($org['img_org']) ? './public/asset/img/orgsImg/' . $org['img_org'] : './public/asset/img/default.png'; ?>">
-                                <img src="<?php echo !empty($org['img_org']) ? './public/asset/img/orgsImg/' . $org['img_org'] : './public/asset/img/default.png'; ?>" alt="">
-                                <h3><?php echo htmlspecialchars($org['organization_name']); ?></h3>
-                                <button class="view-details" title="View Details" onclick="location.href = 'router.php?page=orgsDetails';">
+                        <?php if (count($organizations) > 0): ?>
+                            <?php foreach ($organizations as $org): ?>
+                                <div class="list" 
+                                    orgsName-data="<?php echo htmlspecialchars($org['organization_name']); ?>"
+                                    orgsCoodinator-data="<?php echo htmlspecialchars($org['organization_coordinator']); ?>"
+                                    orgsDetals-data="<?php echo htmlspecialchars($org['organization_details']); ?>"
+                                    orgsImg-data="<?php echo !empty($org['img_org']) ? './public/asset/uploads/' . $org['img_org'] : './public/asset/img/default.png'; ?>">
+                                    <img src="<?php echo !empty($org['img_org']) ? './public/asset/uploads/' . $org['img_org'] : './public/asset/img/default.png'; ?>" alt="">
+                                    <h3><?php echo htmlspecialchars($org['organization_name']); ?></h3>
+                                    <button class="view-details" title="View Details" onclick="location.href = 'router.php?page=orgsDetails';">
                                             <i class="fas fa-chevron-right"></i>
-                                        </button>
+                                    </button>
+                                        </div>
+                                    <?php endforeach; ?>
+                            <?php else: ?>
+                                <p>No organizations found.</p>
+                            <?php endif; ?>
 
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-
-
+                        </div>
                     </div>
                 </div>
             </div>
         </div>  
 
-    
-
- <script src="./public/asset/js/function.js"></script>
-        
-<script>
-     const tabs = document.querySelectorAll('.unique-tab-btn');
-    tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            const tabId = tab.getAttribute('data-tab');
-            
-            // Remove active class from all tabs and panes
-            document.querySelectorAll('.unique-tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.unique-tab-pane').forEach(pane => pane.classList.remove('active'));
-            
-            // Add active class to the clicked tab and its content
-            tab.classList.add('active');
-            document.getElementById(tabId).classList.add('active');
-        });
-    });
-</script>
+        <script src="./public/asset/js/function.js"></script>

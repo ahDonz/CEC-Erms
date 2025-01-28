@@ -1,6 +1,6 @@
 <?php
 
-require_once './path/database.php';
+require_once './src/path/database.php';
 
 class Process {
     private $conn;

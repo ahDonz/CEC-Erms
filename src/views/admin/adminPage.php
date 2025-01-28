@@ -1,13 +1,24 @@
-
 <?php
-include './path/database.php'; // Include your database connection
+include './src/path/database.php';
+
+// Start session to manage user data
+session_start();
+
+// Check if the user is logged in and has the correct role
+if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'admin' && $_SESSION['role'] !== 'super')) {
+  header("Location: router.php?page=login");
+  exit();
+}
+
+// Get the user's role
+$userRole = $_SESSION['role'];
+
+// Fetch organization data
 $query = "SELECT * FROM orgs_user";
 $stmt = $conn->prepare($query);
 $stmt->execute();
-
 $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
-
 
 
 <?php include  './public/component/header.php'?>
@@ -35,7 +46,7 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
           <div class="upcoming-event">
               <div class="orgs-request">
                 <div class="orgs-img">
-                  <img src="./public/asset/img/orgsImg/atalaya.jpg" alt="">
+                  <img src="./public/asset/uploads/atalaya.jpg" alt="">
                 </div>
                 <div class="orgs-details">
                         <div class="title-event">
@@ -79,30 +90,36 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
           </div>
         </div>
         <div class="admin_mini">
-            <div class="see-all"> 
-                <p>academic groups</p>
-                <a href="router.php?page=orgsList">See all</a>
+        <?php if ($userRole !== 'admin'): ?>
+            <div class="mini-request">
+                sdsds
             </div>
+        <?php endif; ?>
+                <div class="see-all">
+                    <p>Academic Groups</p>
+                    <a href="router.php?page=orgsList">See All</a>
+                </div>
               <div class="mini-orgs">
-            
-              <?php foreach ($organizations as $org): ?>
-                  <div class="orgs">
-                      <div class="orgs-img">
-                      <img src="<?php echo !empty($org['img_org']) ? './public/asset/img/orgsImg/' . htmlspecialchars($org['img_org']) : './public/asset/img/default.png'; ?>" alt="Organization Image">
-                      </div>
-                      <div class="orgs-title">
-                          <h2><?php echo htmlspecialchars($org['organization_coordinator']); ?></h2>
-                          <p3><?php echo htmlspecialchars($org['organization_name']); ?></p3>
-                      </div>
-                  </div>
-              <?php endforeach; ?>
+                <?php foreach ($organizations as $org): ?>
+                    <div class="orgs">
+                      <span class="role">orgs.</span>
+                        <div class="orgs-img">
+                            <img src="<?php echo !empty($org['img_org']) ? './public/asset/uploads/' . htmlspecialchars($org['img_org']) : './public/asset/img/default.png'; ?>" alt="Organization Image">
+                        </div>
+                        <div class="orgs-title">
+                            <h2><?php echo htmlspecialchars($org['organization_coordinator']); ?></h2>
+                            <p><?php echo htmlspecialchars($org['organization_name']); ?></p>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
             </div>
-        </div>
+
+
+            </div>
 
       </div>
 
-
-
+     
 
 
         

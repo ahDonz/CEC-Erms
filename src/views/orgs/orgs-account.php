@@ -1,6 +1,6 @@
 <?php
 // Include necessary files
-require_once './path/database.php'; // Make sure this file includes the correct database connection
+require_once './src/path/database.php'; // Make sure this file includes the correct database connection
 require_once './src/controllers/OrgsData.php';
 
 session_start();

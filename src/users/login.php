@@ -1,6 +1,6 @@
 <?php
 session_start(); 
-include './path/database.php';
+include './src/path/database.php';
 include './src/controllers/UserAuth.php';
 
 $error = ''; 
