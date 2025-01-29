@@ -15,6 +15,16 @@
     --btn-hover: #45a049;
     --input-border-radius: 5px;
     }
+body{
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+
+}
+a{
+    text-decoration: none;
+    cursor: pointer;
+
+}
+
 .login-container{
     font-family: 'Times New Roman', Times, serif;
     width: 100%;
@@ -710,15 +720,17 @@
 .upcoming-event .orgs-details .title-event{
     display: flex;
     width: 100%;
-    height: 100px;
+    height: 90px;
     flex-direction: column;
     margin: 2px 6px 0px 5px;
 }
 .upcoming-event .orgs-details  .details {
-    height: 100px;
+    height: 20vh;
+    width: 94%;
+    line-height: 17px;
 }
 .upcoming-event .orgs-details  .details p{
-    font-size: 15px;
+    font-size: 13px;
     color: rgb(67, 65, 65);
     margin-right: 10px;
 }
@@ -773,10 +785,75 @@
     gap: 5px;
 }
 .admin_mini .mini-request{
-    border: var(--main-border);
     width: 100%;
-    background-color: black;
-    min-height: 200px;
+    height: 40%;
+    max-height: 60%;
+    text-transform: capitalize;
+}
+.admin_mini .mini-request .request-header{
+    width: 100%;
+    height: 30px;
+    border: var(--main-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.admin_mini .mini-request .mini-request-event{
+    width: 100%;
+    display: flex;
+    min-height: 80%;
+    overflow-y: scroll;
+    height: 70%;
+    border: var(--main-border);
+    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    padding:10px 0px;
+    align-items: center;
+    justify-content: flex-start;
+    scroll-behavior: smooth;
+} 
+.admin_mini .mini-request .mini-request-event::-webkit-scrollbar {
+    width: 8px;
+}
+.admin_mini .mini-request .mini-request-event::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 5px;
+}
+.admin_mini .mini-request .mini-request-event::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+
+.admin_mini .mini-request .mini-request-event .request{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 2px;
+    background-color: white;
+    box-shadow: 2px 2px 4px rgb(187, 185, 185);
+    height: 65px;
+    width: 95%;
+    border-radius: 20px;
+}
+.admin_mini .mini-request .mini-request-event .request :nth-child(2){
+    font-size: 15px;
+    font-size: 500;
+    margin: 2px 5px  5px;
+    letter-spacing: 1px;
+    border-radius: 56px;
+    padding: 5px;
+    height: 30px;
+    border: 0.5px solid rgb(218, 215, 215);
+    width: 100%;
+    
+}
+   
+.admin_mini .mini-request .mini-request-event img{
+    width: 45px;
+    border-radius: 50%;
+    margin-left: 15px;
+
 }
 
  .admin_mini  .see-all {
@@ -1855,15 +1932,4 @@
 .orgs-event-extension .request-table .event-table .action-buttons {
     display: flex;
     gap: 5px;
-}
-
-@media screen and (max-width: 768px) {
-    .orgs-event-extension .request-table .event-table table {
-        font-size: 12px;
-    }
-
-    .orgs-event-extension .request-table .event-table th, 
-    .orgs-event-extension .request-table .event-table td {
-        padding: 8px 10px;
-    }
 }

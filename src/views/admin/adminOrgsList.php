@@ -1,5 +1,6 @@
 <?php
 include './src/path/database.php';
+include './src/controllers/AccountHandler.php';
 session_start();
 
 // Check if the user is logged in and has the correct role
@@ -67,8 +68,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name']))
                         <div class="graph-img">
                             <img id="org-img" src="./public/asset/img/default.png" alt="">
 
-
+                            <?php include'./public/includes/modal/createOrgs.php' ?>
                             
+
+
+                         
+
                         </div>
                         <div class="graph-details">
                             <h2 id="org-title">Organization Title</h2>
@@ -140,16 +145,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name']))
                             <?php endif; ?>
                         </div>
                     </div>  
-
-
+                 
+                  
+                    
                     </div>
                     <div class="info-orgs">
                         <div class="orgs-status">
-                            <div class="status-orgs">
-                                <h2>15</h2>
-                                <p>incoming event</p>   
-                        
-                            </div>
+                            <?php
+                            if ($_SESSION['role'] !== 'super') {
+                            ?>
+                                <div class="status-orgs">
+                                    <!-- Button to open the modal -->
+                                    <button id="openModalBtncreateAccount">Add Department</button>
+                                </div>
+                            <?php
+                            }
+                            ?>
                             <div class="status-request">    
                             <h2>15</h2>
                             <p>total request event</p>
@@ -180,5 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name']))
                 </div>
             </div>
         </div>  
+
+        
 
         <script src="./public/asset/js/function.js"></script>

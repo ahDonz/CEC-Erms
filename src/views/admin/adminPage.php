@@ -67,7 +67,7 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
               <div class="orgs-request">
                 <div class="orgs-img">
                   <img src="./public/asset/img/default.png" alt="">
-                </div>
+                </div>  
                 <div class="orgs-details">
                         <div class="title-event">
                             <div class="event">
@@ -90,32 +90,58 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
           </div>
         </div>
         <div class="admin_mini">
-        <?php if ($userRole !== 'admin'): ?>
-            <div class="mini-request">
-                sdsds
-            </div>
-        <?php endif; ?>
-                <div class="see-all">
-                    <p>Academic Groups</p>
-                    <a href="router.php?page=orgsList">See All</a>
+            <?php if ($userRole !== 'admin'): ?>
+                <div class="mini-request">
+                      <div class="request-header">
+                        <h2>request</h2>
+                          <a href="router.php?page=adminManagement">see all</a>
+                      </div>
+                      <div class="mini-request-event">
+                          <div class="request">
+                            <img src="/public/asset/img/default.png" alt="">
+                              <h2>eventName</h2>
+                          </div>
+                          <div class="request">
+                            <img src="/public/asset/img/default.png" alt="">
+                              <h2>eventName</h2>
+                          </div>
+                          <div class="request">
+                            <img src="/public/asset/img/default.png" alt="">
+                              <h2>eventName</h2>
+                          </div>
+                          <div class="request">
+                            <img src="/public/asset/img/default.png" alt="">
+                              <h2>eventName</h2>
+                          </div>
+                          <div class="request">
+                            <img src="/public/asset/img/default.png" alt="">
+                              <h2>eventName</h2>
+                          </div>
+                          
+                      </div>
                 </div>
-              <div class="mini-orgs">
-                <?php foreach ($organizations as $org): ?>
-                    <div class="orgs">
-                      <span class="role">orgs.</span>
-                        <div class="orgs-img">
-                            <img src="<?php echo !empty($org['img_org']) ? './public/asset/uploads/' . htmlspecialchars($org['img_org']) : './public/asset/img/default.png'; ?>" alt="Organization Image">
-                        </div>
-                        <div class="orgs-title">
-                            <h2><?php echo htmlspecialchars($org['organization_coordinator']); ?></h2>
-                            <p><?php echo htmlspecialchars($org['organization_name']); ?></p>
-                        </div>
+            <?php endif; ?>
+                    <div class="see-all">
+                        <p>Academic Groups</p>
+                        <a href="router.php?page=orgsList">See All</a>
                     </div>
-                <?php endforeach; ?>
-            </div>
+                  <div class="mini-orgs">
+                    <?php foreach ($organizations as $org): ?>
+                        <div class="orgs">
+                          <span class="role">orgs.</span>
+                            <div class="orgs-img">
+                                <img src="<?php echo !empty($org['img_org']) ? './public/asset/uploads/' . htmlspecialchars($org['img_org']) : './public/asset/img/default.png'; ?>" alt="Organization Image">
+                            </div>
+                            <div class="orgs-title">
+                                <h2><?php echo htmlspecialchars($org['organization_coordinator']); ?></h2>
+                                <p><?php echo htmlspecialchars($org['organization_name']); ?></p>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
 
 
-            </div>
+          </div>
 
       </div>
 
