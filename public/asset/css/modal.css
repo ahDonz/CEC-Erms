@@ -303,18 +303,3 @@ button {
         transform: translateY(0);
     }
 }
-#success-message {
-    padding: 10px;
-    background-color: #28a745;
-    color: white;
-    text-align: center;
-    font-size: 16px;
-    position: fixed;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 80%;
-    max-width: 500px;
-    border-radius: 5px;
-    z-index: 1000;
-}

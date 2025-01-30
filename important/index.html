@@ -1,0 +1,31 @@
+<form action="submit_form.php" method="POST">
+    <label for="date_start">Date Start:</label>
+    <input type="text" id="date_start" name="date_start" placeholder="Month Day, Year" required>
+
+    <label for="date_end">Date End:</label>
+    <input type="text" id="date_end" name="date_end" placeholder="Month Day, Year" required>
+
+    <label for="time_start">Time Start:</label>
+    <input type="time" id="time_start" name="time_start" required>
+
+    <label for="time_end">Time End:</label>
+    <input type="time" id="time_end" name="time_end" required>
+
+    <button type="submit">Submit</button>
+</form>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function(event) {
+        const dateStart = document.getElementById('date_start').value;
+        const dateEnd = document.getElementById('date_end').value;
+
+        // Regex to validate Month Day, Year format (e.g., January 30, 2025)
+        const dateRegex = /^(January|February|March|April|May|June|July|August|September|October|November|December)\s\d{1,2},\s\d{4}$/;
+
+        // Check if both date fields match the regex
+        if (!dateRegex.test(dateStart) || !dateRegex.test(dateEnd)) {
+            alert("Please enter the date in the correct format: Month Day, Year (e.g., January 30, 2025).");
+            event.preventDefault(); // Prevent form submission if validation fails
+        }
+    });
+</script>

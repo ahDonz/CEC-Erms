@@ -9,8 +9,10 @@
             <div class="orgs-event-extension">
                 <div class="event-management">
                     <h2> event manangement</h2>
-                    <button><i class="fas fa-plus-circle"></i>
-                    request event</button>
+                    <a href="router.php?page=addRequest">
+                        <button><i class="fas fa-plus-circle"></i> request event</button>
+                    </a>
+
                 </div>
                 <div class="request-table">
                 <div class="event-table">

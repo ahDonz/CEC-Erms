@@ -1,5 +1,5 @@
 <?php
-include '../src/path/database.php';
+include './src/path/database.php';
 
 class AccountHandler {
     private $conn;

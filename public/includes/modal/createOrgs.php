@@ -19,6 +19,9 @@
         margin: 10px 0;
         text-align: center;
         font-weight: bold;
+        position: absolute;
+        top: 15px;
+        left: 34%;
     }
 
     .success {
@@ -29,16 +32,18 @@
         margin: 10px 0;
         text-align: center;
         font-weight: bold;
+        position: absolute;
+        top: 15px;
+        left: 34%;
     }
 </style>
 <?php if (!empty($error_message)): ?>
-    <div class="error"><?php echo $error_message; ?></div>
+    <div class="error" id="error-message"><?php echo $error_message; ?></div>
 <?php endif; ?>
 
 <?php if (!empty($success_message)): ?>
-    <div class="success"><?php echo $success_message; ?></div>
+    <div class="success" id="success-message"><?php echo $success_message; ?></div>
 <?php endif; ?>
-
 
 <div id="modal-createOrgs" class="modal-createOrgs">
     <div class="modal-content2">
@@ -100,6 +105,21 @@
     });
 });
 
+setTimeout(function() {
+        var errorMsg = document.getElementById("error-message");
+        var successMsg = document.getElementById("success-message");
 
+        if (errorMsg) {
+            errorMsg.style.transition = "opacity 0.5s ease";
+            errorMsg.style.opacity = "0";
+            setTimeout(() => errorMsg.style.display = "none", 500);
+        }
+
+        if (successMsg) {
+            successMsg.style.transition = "opacity 0.5s ease";
+            successMsg.style.opacity = "0";
+            setTimeout(() => successMsg.style.display = "none", 500);
+        }
+    }, 3000);
 
 </script>
