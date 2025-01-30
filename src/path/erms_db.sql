@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jan 30, 2025 at 06:08 AM
+-- Generation Time: Jan 30, 2025 at 07:59 AM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.2.4
 
@@ -82,6 +82,47 @@ INSERT INTO `cec_account` (`id`, `account_username`, `account_email`, `account_p
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `event_files`
+--
+
+CREATE TABLE `event_files` (
+  `file_id` int(11) NOT NULL,
+  `event_id` int(11) NOT NULL,
+  `safety_check` tinyint(1) DEFAULT 0,
+  `additional_files` varchar(255) DEFAULT NULL,
+  `agenda_file` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `event_location`
+--
+
+CREATE TABLE `event_location` (
+  `location_id` int(11) NOT NULL,
+  `event_id` int(11) NOT NULL,
+  `building_name` varchar(255) DEFAULT NULL,
+  `room_number` varchar(50) DEFAULT NULL,
+  `specific_location` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `event_organization`
+--
+
+CREATE TABLE `event_organization` (
+  `org_id` int(11) NOT NULL,
+  `event_id` int(11) NOT NULL,
+  `role` varchar(100) DEFAULT NULL,
+  `organization_name` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `event_request`
 --
 
@@ -92,17 +133,9 @@ CREATE TABLE `event_request` (
   `end_date` date NOT NULL,
   `start_time` time NOT NULL,
   `end_time` time NOT NULL,
-  `building_name` varchar(50) NOT NULL,
-  `room_number` int(11) NOT NULL,
-  `specific_location` varchar(255) DEFAULT NULL,
-  `event_description` text NOT NULL,
-  `expected_participants` int(11) NOT NULL,
-  `agenda_file` varchar(255) DEFAULT NULL,
-  `safety_check` text DEFAULT NULL,
-  `additional_files` text DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `role` varchar(255) NOT NULL,
-  `organization_name` varchar(255) NOT NULL
+  `event_description` text DEFAULT NULL,
+  `expected_participants` int(11) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -285,6 +318,27 @@ ALTER TABLE `cec_account`
 ALTER TABLE `cec_account` ADD FULLTEXT KEY `account_username` (`account_username`,`account_email`);
 
 --
+-- Indexes for table `event_files`
+--
+ALTER TABLE `event_files`
+  ADD PRIMARY KEY (`file_id`),
+  ADD KEY `event_id` (`event_id`);
+
+--
+-- Indexes for table `event_location`
+--
+ALTER TABLE `event_location`
+  ADD PRIMARY KEY (`location_id`),
+  ADD KEY `event_id` (`event_id`);
+
+--
+-- Indexes for table `event_organization`
+--
+ALTER TABLE `event_organization`
+  ADD PRIMARY KEY (`org_id`),
+  ADD KEY `event_id` (`event_id`);
+
+--
 -- Indexes for table `event_request`
 --
 ALTER TABLE `event_request`
@@ -336,10 +390,28 @@ ALTER TABLE `cec_account`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
+-- AUTO_INCREMENT for table `event_files`
+--
+ALTER TABLE `event_files`
+  MODIFY `file_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `event_location`
+--
+ALTER TABLE `event_location`
+  MODIFY `location_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `event_organization`
+--
+ALTER TABLE `event_organization`
+  MODIFY `org_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
 -- AUTO_INCREMENT for table `event_request`
 --
 ALTER TABLE `event_request`
-  MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `orgs_member`
@@ -368,6 +440,25 @@ ALTER TABLE `rooms`
 --
 -- Constraints for dumped tables
 --
+
+--
+-- Constraints for table `event_files`
+--
+ALTER TABLE `event_files`
+  ADD CONSTRAINT `event_files_ibfk_1` FOREIGN KEY (`event_id`) REFERENCES `event_request` (`event_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `event_location`
+--
+ALTER TABLE `event_location`
+  ADD CONSTRAINT `event_location_ibfk_1` FOREIGN KEY (`event_id`) REFERENCES `event_request` (`event_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `event_organization`
+--
+ALTER TABLE `event_organization`
+  ADD CONSTRAINT `event_organization_ibfk_1` FOREIGN KEY (`event_id`) REFERENCES `event_request` (`event_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `event_organization_ibfk_2` FOREIGN KEY (`org_id`) REFERENCES `orgs_user` (`id`);
 
 --
 -- Constraints for table `orgs_member`
