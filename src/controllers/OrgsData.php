@@ -79,7 +79,33 @@ class orgsData {
     
    
 
-
+    function fetchEventRequests($conn, $organization_name) {
+        $sql = "SELECT 
+                    er.event_id, er.event_name, er.start_date, er.end_date, 
+                    er.start_time, er.end_time, er.event_description, 
+                    el.building_name, el.room_number, el.specific_location, 
+                    ef.safety_check, ef.additional_files, ef.agenda_file, 
+                    eo.organization_name, eo.role 
+                FROM event_request er
+                LEFT JOIN event_location el ON er.event_id = el.event_id
+                LEFT JOIN event_files ef ON er.event_id = ef.event_id
+                LEFT JOIN event_organization eo ON er.event_id = eo.event_id
+                WHERE eo.organization_name = :organization_name"; // Adding condition to filter by organization_name
+    
+        // Prepare the SQL statement
+        $stmt = $conn->prepare($sql);
+        
+        // Bind the parameter
+        $stmt->bindParam(':organization_name', $organization_name, PDO::PARAM_STR);
+        
+        // Execute the statement
+        $stmt->execute();
+        
+        // Fetch all results
+        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+        return $events;
+    }
     
 }
 ?>

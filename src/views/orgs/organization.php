@@ -4,6 +4,7 @@ require_once './src/controllers/OrgsData.php';
 
 session_start();
 
+// Check if the user is logged in and is an organization
 if (!isset($_SESSION['account_email']) || $_SESSION['role'] !== 'orgs') {
     header("Location: router.php?page=login");
     exit();
@@ -11,15 +12,22 @@ if (!isset($_SESSION['account_email']) || $_SESSION['role'] !== 'orgs') {
 
 $organization_name = $_SESSION['organization_name'];
 
-$orgsData = new orgsData($conn, $organization_name);  
-
-$data = $orgsData->getOrganizationAndMembers($conn); 
+// Create an instance of the orgsData class to get organization and members data
+$orgsData = new orgsData($conn, $organization_name);
+$data = $orgsData->getOrganizationAndMembers($conn);
 
 $organization = $data['organization'];
 $members = $data['members'];
 
 include './public/component/header.php';
+
+// Function to fetch event requests from the database
+
+
+
+$events = $orgsData->fetchEventRequests($conn, $organization_name);
 ?>
+
 
 <div class="admin_container">
     <?php include './public/includes/sideBar-orgs.php'; ?>
@@ -30,40 +38,27 @@ include './public/component/header.php';
                 <h2><?php echo htmlspecialchars($_SESSION['organization_name']); ?></h2>
             </div>
 
-            <div class="orgs-list">  
-                <!-- Event Request Example (You may add dynamic content later) -->
-                <div class="orgs-request">
-                    <div class="request-img">
-                        <img src="./public/asset/img/orgsImg/photo-booth.jpg" alt="Event Image">
-                    </div>
-                    <div class="request-details">
-                        <div class="details-header">
-                            <h5>Photo Booth</h5>
-                            <p>photo booth is to provide an engaging and interactive experience, allowing guests to capture fun, memorable moments. It enhances event entertainment, promotes creativity, and creates keepsakes while fostering social interaction.</p>
+            <div class="orgs-list">
+                <?php if (!empty($events)): ?>
+                    <?php foreach ($events as $event): ?>
+                        <div class="orgs-request">
+                            <div class="request-img">
+                                <img src="./public/asset/img/orgsImg/<?= htmlspecialchars($event['organization_name']) ?>.jpg" alt="Event Image">
+                            </div>
+                            <div class="request-details">
+                                <div class="details-header">
+                                    <h5><?= htmlspecialchars($event['event_name']) ?></h5>
+                                    <p><?= htmlspecialchars($event['event_description']) ?></p>
+                                </div>
+                                <div class="details-seemore">
+                                    <a href="event_details.php?event_id=<?= $event['event_id'] ?>">See More</a>
+                                </div>
+                            </div>
                         </div>
-                        <div class="details-seemore">
-                            <a href="#">See More</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Another Example Event Request -->
-                <div class="orgs-request">
-                    <div class="request-img">
-                        <img src="./public/asset/img/orgsImg/atalaya.jpg" alt="Event Image">
-                    </div>
-                    <div class="request-details">
-                        <div class="details-header">
-                            <h5>Event Title</h5>
-                            <p>Event Description goes here.</p>
-                        </div>
-                        <div class="details-seemore">
-                            <a href="#">See More</a>
-                        </div>
-                    </div>
-                </div>
-             
-              
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p>No event requests found.</p>
+                <?php endif; ?>
             </div>
         </div>
 
