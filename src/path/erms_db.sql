@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jan 28, 2025 at 09:04 PM
+-- Generation Time: Jan 30, 2025 at 06:08 AM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.2.4
 
@@ -29,19 +29,21 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `buildings` (
   `building_id` int(11) NOT NULL,
-  `building_name` varchar(255) NOT NULL
+  `building_name` varchar(100) NOT NULL,
+  `building_code` varchar(10) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `buildings`
 --
 
-INSERT INTO `buildings` (`building_id`, `building_name`) VALUES
-(1, 'High School Building'),
-(2, 'Annex Building'),
-(3, 'College Building'),
-(4, 'Gaisano Building'),
-(5, 'Kinder Building');
+INSERT INTO `buildings` (`building_id`, `building_name`, `building_code`) VALUES
+(1, 'High School Building', 'H'),
+(2, 'ANNEX Building', 'A'),
+(3, 'College Building', 'C'),
+(4, 'Gaisano Building', 'G'),
+(5, 'Kinder Building', 'K'),
+(6, 'Elementary Building', 'E');
 
 -- --------------------------------------------------------
 
@@ -76,6 +78,32 @@ INSERT INTO `cec_account` (`id`, `account_username`, `account_email`, `account_p
 (11, 'Chorale', 'chorale@gmail.com', '123', 'orgs', 9),
 (12, 'Marching Band', 'marchingBand@gmail.com', '123', 'orgs', 10),
 (40, 'Esport', 'esport@gmail.com', '123', 'orgs', 40);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `event_request`
+--
+
+CREATE TABLE `event_request` (
+  `event_id` int(11) NOT NULL,
+  `event_name` varchar(255) NOT NULL,
+  `start_date` date NOT NULL,
+  `end_date` date NOT NULL,
+  `start_time` time NOT NULL,
+  `end_time` time NOT NULL,
+  `building_name` varchar(50) NOT NULL,
+  `room_number` int(11) NOT NULL,
+  `specific_location` varchar(255) DEFAULT NULL,
+  `event_description` text NOT NULL,
+  `expected_participants` int(11) NOT NULL,
+  `agenda_file` varchar(255) DEFAULT NULL,
+  `safety_check` text DEFAULT NULL,
+  `additional_files` text DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `role` varchar(255) NOT NULL,
+  `organization_name` varchar(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -163,6 +191,81 @@ INSERT INTO `orgs_user` (`id`, `organization_name`, `organization_coordinator`, 
 (10, 'Marching Band', 'Marching Band Coordinator', 'marchingBand@gmail.com', 'band.jpg', 'Details about Marching Band', 'Mission of Marching Band', 'Vision of Marching Band', 'Goal of Marching Band', 10),
 (40, 'Esport', 'Esport Coordinator', 'esport@gmail.com', 'hat.jpg', NULL, NULL, NULL, NULL, 40);
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `rooms`
+--
+
+CREATE TABLE `rooms` (
+  `room_id` int(11) NOT NULL,
+  `room_number` varchar(10) NOT NULL,
+  `building_code` varchar(10) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `rooms`
+--
+
+INSERT INTO `rooms` (`room_id`, `room_number`, `building_code`) VALUES
+(63, '201', 'H'),
+(64, '202', 'H'),
+(65, '203', 'H'),
+(66, '204', 'H'),
+(67, '205', 'H'),
+(68, '206', 'H'),
+(69, '207', 'H'),
+(70, '208', 'H'),
+(71, '209', 'H'),
+(72, '210', 'H'),
+(73, '301', 'H'),
+(74, '302', 'H'),
+(75, '303', 'H'),
+(76, '304', 'H'),
+(77, '305', 'H'),
+(78, '306', 'H'),
+(79, '307', 'H'),
+(80, '308', 'H'),
+(81, '309', 'H'),
+(82, '310', 'H'),
+(83, '311', 'H'),
+(84, '201', 'A'),
+(85, '202', 'A'),
+(86, '203', 'A'),
+(87, '204', 'A'),
+(88, '205', 'A'),
+(89, '401', 'A'),
+(90, '402', 'A'),
+(91, '403', 'A'),
+(92, '404', 'A'),
+(93, '405', 'A'),
+(94, '203', 'G'),
+(95, '301', 'G'),
+(96, '302', 'G'),
+(97, '303', 'G'),
+(98, '401', 'G'),
+(99, '402', 'G'),
+(100, '403', 'G'),
+(101, '101', 'K'),
+(102, '102', 'K'),
+(103, '103', 'K'),
+(104, '104', 'K'),
+(105, '105', 'K'),
+(106, '201', 'K'),
+(107, '202', 'K'),
+(132, '101', 'E'),
+(133, '102', 'E'),
+(134, '103', 'E'),
+(135, '104', 'E'),
+(136, '105', 'E'),
+(137, '106', 'E'),
+(138, '201', 'E'),
+(139, '202', 'E'),
+(140, '203', 'E'),
+(141, '204', 'E'),
+(142, '205', 'E'),
+(143, '206', 'E');
+
 --
 -- Indexes for dumped tables
 --
@@ -171,7 +274,8 @@ INSERT INTO `orgs_user` (`id`, `organization_name`, `organization_coordinator`, 
 -- Indexes for table `buildings`
 --
 ALTER TABLE `buildings`
-  ADD PRIMARY KEY (`building_id`);
+  ADD PRIMARY KEY (`building_id`),
+  ADD UNIQUE KEY `building_code` (`building_code`);
 
 --
 -- Indexes for table `cec_account`
@@ -179,6 +283,12 @@ ALTER TABLE `buildings`
 ALTER TABLE `cec_account`
   ADD PRIMARY KEY (`id`);
 ALTER TABLE `cec_account` ADD FULLTEXT KEY `account_username` (`account_username`,`account_email`);
+
+--
+-- Indexes for table `event_request`
+--
+ALTER TABLE `event_request`
+  ADD PRIMARY KEY (`event_id`);
 
 --
 -- Indexes for table `orgs_member`
@@ -203,6 +313,13 @@ ALTER TABLE `orgs_user`
   ADD KEY `org_id` (`org_id`);
 
 --
+-- Indexes for table `rooms`
+--
+ALTER TABLE `rooms`
+  ADD PRIMARY KEY (`room_id`),
+  ADD KEY `building_code` (`building_code`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -210,13 +327,19 @@ ALTER TABLE `orgs_user`
 -- AUTO_INCREMENT for table `buildings`
 --
 ALTER TABLE `buildings`
-  MODIFY `building_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `building_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `cec_account`
 --
 ALTER TABLE `cec_account`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+
+--
+-- AUTO_INCREMENT for table `event_request`
+--
+ALTER TABLE `event_request`
+  MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `orgs_member`
@@ -235,6 +358,12 @@ ALTER TABLE `orgs_position`
 --
 ALTER TABLE `orgs_user`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+
+--
+-- AUTO_INCREMENT for table `rooms`
+--
+ALTER TABLE `rooms`
+  MODIFY `room_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=144;
 
 --
 -- Constraints for dumped tables
@@ -257,6 +386,12 @@ ALTER TABLE `orgs_position`
 --
 ALTER TABLE `orgs_user`
   ADD CONSTRAINT `orgs_user_ibfk_1` FOREIGN KEY (`org_id`) REFERENCES `cec_account` (`id`);
+
+--
+-- Constraints for table `rooms`
+--
+ALTER TABLE `rooms`
+  ADD CONSTRAINT `rooms_ibfk_1` FOREIGN KEY (`building_code`) REFERENCES `buildings` (`building_code`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
