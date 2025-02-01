@@ -107,9 +107,6 @@ class orgsData {
         return $events;
     }
 
-    public function data(){
-        
-    }
     
 }
 ?>

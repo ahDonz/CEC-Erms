@@ -73,7 +73,7 @@ $events = $orgsData->fetchEventRequests($conn, $organization_name);
 
             <!-- Members List -->
             <div class="orgs-member">
-                <div class="member-header">
+                <div class="member-header">gt=
                     <h2>Members</h2>
                     <a href="router.php?page=Account">See All</a>
                 </div>

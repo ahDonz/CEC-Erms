@@ -174,8 +174,8 @@ a{
     height: 100vh;
     display: flex;
     align-items: center;
+    overflow-y: hidden;
     justify-content: space-between;
-    overflow: hidden;
     background-color: rgb(83, 157, 247);
 }
 .admin_container .admin_sidebar , .orgs-sidebar{
@@ -241,9 +241,11 @@ a{
     background-color: white;
     border-radius: 5px;
     display: flex;
+    overflow: hidden;
     flex-direction: column;
 
 
+    
 }
 
 .admin_container .orgs_main{
@@ -1947,4 +1949,247 @@ a{
     justify-content: center;
     overflow-y: scroll;
     max-width: 860px;
+}
+
+.admin_main .orgs_details_main{
+    width: 100%;
+    height: 100vh;
+    display: flex;
+}
+.admin_main .orgs_details_main .orgs_account{
+    width: 74%;
+    min-width: 74%;
+    height: 100vh;
+    gap: 10px;
+
+}
+
+.admin_main .orgs_details_main .orgs_account .orgs_profile{
+    width: 250px;
+    display: flex;
+    height: 30vh;
+    
+
+}
+.admin_main .orgs_details_main .orgs_account .orgs_profile .profile-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 270px;
+}
+
+.admin_main .orgs_details_main .orgs_account .orgs_profile .profile-img img{
+    width: 170px;
+    border: var(--main-border);
+    border-radius: 50%;
+}
+
+.admin_main .orgs_details_main .orgs_account .orgs_profile   .profile-details{
+    border: var(--gray-border);
+    border-radius: 20px;
+    width: 525px;
+}
+.admin_main .orgs_details_main .orgs_account .orgs_profile   .profile-details .profile_name{
+    display: flex;
+    height: 30vh;
+    width: 534px;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin: 10px  2px;
+}
+.profile-details .profile_name .details{
+    margin-left: 12px;
+    font-size: 12px;
+    text-transform: capitalize;
+
+}
+.profile-details .profile_name button{
+    text-transform: capitalize;
+    border: 1px solid rgb(24, 24, 26);
+    font-size: 12px;
+    padding: 7px 15px;
+    margin-right: 20px;
+    box-shadow: 1px 2px 1px gray;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s ease-in-out;
+    color: black;
+
+}
+.profile-details .profile_name button:hover{
+    background-color: rgb(223, 223, 223);
+    transform:  scale(1.04);
+    outline: black;
+}
+.profile-details .profile_name h2{
+    font-size: 30px;
+}
+
+.admin_main .orgs_details_main .orgs_account .orgs_msg{
+    width: 98%;
+    border: var(--gray-border);
+    height:68vh;
+    border-radius: 12px;
+    background-color: rgba(248, 246, 238, 0.842);
+    box-shadow: 0px 2px 1px black;
+    margin: 5px 0px;
+
+}
+ .orgs_details_main .orgs_account .orgs_profileDisplay{
+    display: flex;
+    border: var(--main-border);
+    justify-content: space-between;
+    width: 98%;
+    height: 76vh;
+}
+ .orgs_account .orgs_profileDisplay .profile-img{
+    border: var(--main-border)
+}
+.orgs_account .orgs_profileDisplay .edit-profiles{
+    border: var(--main-border);    
+    width: 100%;
+    height: 67vh;
+    padding: 10px;
+}
+.orgs_profileDisplay .edit-profiles input{
+    width: 75%;
+    height: 20px;
+}
+
+
+
+
+.admin_main .orgs_details_main .orgs_account .orgs_msg h3{
+    display:block;
+    margin-left: 30px;
+    font-size: 23px;
+    text-transform: uppercase;
+    font-size: 400;
+
+}
+.orgs_account .orgs_msg .mission , .orgs_msg .vision , .orgs_msg .goal{
+    border:  var(--main-border);
+    width: 95%;
+    height: 16vh;
+    display: inline-block;
+    margin-left: 10px;
+    border-radius: 4px;
+}   
+.admin_main .orgs_details_main .orgs_details{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100vh;
+    width: 100%;
+    border: var(--main-border);
+    flex-direction: column;
+}
+
+.admin_main .orgs_details_main .orgs_details  .orgs_header{
+    height: 26vh;
+    border: var(--main-border);
+    flex-direction: column;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+.admin_main .orgs_details_main .orgs_details  .orgs_header h2{
+    height: 32px;
+    font-size: 25px;
+    font-size: bold;
+    font-style: italic;
+    border-bottom: 2px solid gray;
+
+
+}
+.admin_main .orgs_details_main .orgs_details  .orgs_header img{
+    width: 120px;
+
+}
+
+.admin_main .orgs_details_main .orgs_details  .event-list {
+    border: var(--main-border);
+    height: 72vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: start;
+}
+ .orgs_details_main  .event-list .event-title{
+    display: flex;
+    height: 30px;
+    width: 100%;
+    border: var(--main-border);
+    justify-content: space-between;
+    text-transform: capitalize;
+}
+.event-list .event-title button{
+    padding: 2px 16px;
+    margin: 2px;
+    font-size: 12px
+}
+.orgs_details_main .event-list .list {
+    border: var(--main-border);
+    height: 100vh;
+    padding: 2px;
+    width: 96%;
+    margin: 5px;
+    overflow-y: auto;  /* Enables scrolling */
+    overflow-x: hidden;
+    scroll-behavior: smooth; /* Enables smooth scrolling */
+    scroll-snap-type: y mandatory; /* Snaps to elements */
+}
+
+/* Styling for the scrollbar */
+.orgs_details_main .event-list .list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.orgs_details_main .event-list .list::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+}
+
+/* Ensures smooth scrolling aligns properly */
+.orgs_details_main .event-list .list > * {
+    scroll-snap-align: start;
+}
+
+.orgs_details_main .event-list .list .list-event{
+    display: flex;
+    width: 96%;
+    align-items: center;
+    padding: 2px 5px;
+    border: var(--gray-border);
+    box-shadow: 0 2px 1px rgb(34, 31, 31);
+    height: 65px;
+    justify-content: space-between;
+    border-radius: 10px;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+.orgs_details_main .event-list .list .list-event .date{
+    border: var(main);
+    color: rgb(0, 0, 0);
+    text-transform: capitalize;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 19px;    
+    background-color: rgb(252, 249, 249);
+    padding: 2px;
+    border-radius: 5px;
+    margin-left: 5px;
+    font-weight: 400;
+    font-size: 19px;
+}
+
+.orgs_details_main .event-list .list .list-event .event{
+    word-break: keep-all;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    margin-right: 5px;
 }
