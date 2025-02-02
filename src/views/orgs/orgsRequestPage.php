@@ -1,5 +1,7 @@
 <?php
 include './src/path/database.php';
+require_once './src/controllers/OrgsData.php';
+
 session_start();
 
 $organization_name = $_SESSION['organization_name'];
@@ -24,7 +26,6 @@ if (isset($_POST['building_code'])) {
     exit();
 }
 
-// Handle event form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $event_name = $_POST['event_name'];
     $start_date = $_POST['start_date'];
@@ -38,11 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $expected_participants = $_POST['expected_participants'];
     $role = $userRole;
     
-    // Safety check & additional files handling
     $safety_check = isset($_POST['safety_check']) ? implode(", ", $_POST['safety_check']) : null;
     $additional_files = isset($_POST['additional_files']) ? $_POST['additional_files'] : null;
 
-    // Handle file upload
     $agenda_file = null;
     if (!empty($_FILES['agenda_file']['name'])) {
         $target_dir = "public/asset/fileUploads/";
@@ -50,7 +49,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         move_uploaded_file($_FILES["agenda_file"]["tmp_name"], $agenda_file);
     }
 
-    // Check if the event already exists (same event name and date range)
     $check_query = "
         SELECT COUNT(*) 
         FROM event_request 
@@ -79,12 +77,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute();
     $building_name = $stmt->fetchColumn();
 
-    // Insert into `event_request`
     $query = "
     INSERT INTO event_request 
-    (event_name, start_date, end_date, start_time, end_time, event_description, expected_participants, created_at) 
+    (event_name, start_date, end_date, start_time, end_time, event_description, expected_participants, status, created_at) 
     VALUES 
-    (:event_name, :start_date, :end_date, :start_time, :end_time, :event_description, :expected_participants, NOW())
+    (:event_name, :start_date, :end_date, :start_time, :end_time, :event_description, :expected_participants, 'Pending', NOW())
 ";
     $stmt = $conn->prepare($query);
     $stmt->bindParam(':event_name', $event_name);
@@ -141,8 +138,10 @@ $query = "SELECT building_name, building_code FROM Buildings";
 $stmt = $conn->prepare($query);
 $stmt->execute();
 $buildings = $stmt->fetchAll(PDO::FETCH_ASSOC);
-?>
 
+$orgsData = new orgsData($conn, $organization_name);
+$events = $orgsData->fetchEventRequests($conn, $organization_name);
+?>
 
 
 <?php include './public/component/header.php'; ?>
@@ -161,7 +160,7 @@ $buildings = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <h2>22</h2>
                             <p>dec</p>
                         </div>
-                        <p>event name</p>
+                        <p>event_name</p>
                     </div>
                 </div>
             </div>
@@ -170,13 +169,20 @@ $buildings = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <p>request event</p>
                 </div>
                 <div class="request-list">
-                    <div class="list">
-                        <div class="date">
-                            <h2>22</h2>
-                            <p>dec</p>
+                <?php if (!empty($events)): ?>
+                    <?php foreach ($events as $event): ?>
+                        <div class="list"> 
+                            <div class="date">
+                                <h2><?= date('d', strtotime($event['start_date'])) ?></h2>
+                                <p><?= strtolower(date('M', strtotime($event['start_date']))) ?></p>
+                            </div>
+                            <p><?= htmlspecialchars($event['event_name']) ?></p>
                         </div>
-                         <p>event name</p>
-                    </div>
+                    <?php endforeach; ?>
+                    <?php else: ?>
+                        <p>No events found.</p>
+                    <?php endif; ?>
+
                 </div>
             </div>
         </div>

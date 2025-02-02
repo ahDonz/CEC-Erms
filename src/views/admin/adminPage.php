@@ -1,5 +1,6 @@
 <?php
 include './src/path/database.php';
+include './src/controllers/OrgsData.php';
 
 // Start session to manage user data
 session_start();
@@ -18,6 +19,11 @@ $query = "SELECT * FROM orgs_user";
 $stmt = $conn->prepare($query);
 $stmt->execute();
 $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$orgsDetails = new orgsDetails($conn);
+$events = $orgsDetails->fetchEventRequests($conn);
+
+
 ?>
 
 
@@ -90,33 +96,22 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
           </div>
         </div>
         <div class="admin_mini">
-            <?php if ($userRole !== 'admin'): ?>
+        <?php if ($userRole !== 'admin'): ?>
                 <div class="mini-request">
                       <div class="request-header">
                         <h2>request</h2>
                           <a href="router.php?page=adminManagement">see all</a>
                       </div>
                       <div class="mini-request-event">
-                          <div class="request">
-                            <img src="/public/asset/img/default.png" alt="">
-                              <h2>eventName</h2>
-                          </div>
-                          <div class="request">
-                            <img src="/public/asset/img/default.png" alt="">
-                              <h2>eventName</h2>
-                          </div>
-                          <div class="request">
-                            <img src="/public/asset/img/default.png" alt="">
-                              <h2>eventName</h2>
-                          </div>
-                          <div class="request">
-                            <img src="/public/asset/img/default.png" alt="">
-                              <h2>eventName</h2>
-                          </div>
-                          <div class="request">
-                            <img src="/public/asset/img/default.png" alt="">
-                              <h2>eventName</h2>
-                          </div>
+                          <?php foreach ($events as $event) { ?>
+                        <div class="request">
+                            <!-- Check if the organization image exists, otherwise use the default image -->
+                            <img src="<?php echo !empty($event['img_org']) ? './public/asset/uploads/' . htmlspecialchars($event['img_org']) : './public/asset/img/default.png'; ?>" alt="Organization Image">
+                            <h2><?php echo htmlspecialchars($event['event_name']); ?></h2>
+                        </div>
+                          <?php } ?>
+
+                         
                           
                       </div>
                 </div>

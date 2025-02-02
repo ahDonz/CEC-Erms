@@ -145,7 +145,8 @@ include './public/component/header.php';
                                             <td><?php echo htmlspecialchars($member['position']); ?></td>
                                             <td><?php echo htmlspecialchars($member['email']); ?></td>
                                             <td>
-                                                
+                                            <button><i class="fas fa-edit"></i> </button> 
+                                            <button><i class="fas fa-trash-alt"></i> </button> 
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

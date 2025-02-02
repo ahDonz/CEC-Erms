@@ -12,7 +12,6 @@ if (!isset($_SESSION['account_email']) || $_SESSION['role'] !== 'orgs') {
 
 $organization_name = $_SESSION['organization_name'];
 
-// Create an instance of the orgsData class to get organization and members data
 $orgsData = new orgsData($conn, $organization_name);
 $data = $orgsData->getOrganizationAndMembers($conn);
 
@@ -20,10 +19,6 @@ $organization = $data['organization'];
 $members = $data['members'];
 
 include './public/component/header.php';
-
-// Function to fetch event requests from the database
-
-
 
 $events = $orgsData->fetchEventRequests($conn, $organization_name);
 ?>
@@ -51,7 +46,7 @@ $events = $orgsData->fetchEventRequests($conn, $organization_name);
                                     <p><?= htmlspecialchars($event['event_description']) ?></p>
                                 </div>
                                 <div class="details-seemore">
-                                    <p>status</p>
+                                    <p><?= htmlspecialchars($event['status']) ?></p>
                                     <a href="event_details.php?event_id=<?= $event['event_id'] ?>">See More</a>
                                 </div>
                             </div>

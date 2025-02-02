@@ -92,7 +92,7 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="event-list">
                         <div class="event-title">
                             <h2>event list</h2>
-                            <button>add </button>
+                           
                         </div>
                         <div class="list">
                             <div class="list-event">

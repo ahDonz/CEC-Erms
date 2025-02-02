@@ -11,9 +11,13 @@ if (!isset($_SESSION['account_email']) || $_SESSION['role'] !== 'orgs') {
 }
 
 $organization_name = $_SESSION['organization_name'];
-// $members_ include/accountheader.php
 
 include './public/component/header.php';
+// Fetch organization data
+$query = "SELECT * FROM orgs_user";
+$stmt = $conn->prepare($query);
+$stmt->execute();
+$organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <div class="admin_container">
