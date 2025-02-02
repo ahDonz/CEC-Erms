@@ -150,10 +150,39 @@ $buildings = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <?php include './public/includes/sideBar-orgs.php'; ?>
     <div class="orgs_main">
         <div class="list-request">
-            <!-- Dynamically populated data can go here -->
+            <div class="list-planned">
+                <div class="planned-button">
+                    <p>calendar event</p>
+                    <button>add</button>
+                </div>
+                <div class="planned-list">
+                    <div class="list"> 
+                        <div class="date">
+                            <h2>22</h2>
+                            <p>dec</p>
+                        </div>
+                        <p>event name</p>
+                    </div>
+                </div>
+            </div>
+            <div class="list-request-data">
+                <div class="request-button">
+                <p>request event</p>
+                </div>
+                <div class="request-list">
+                    <div class="list">
+                        <div class="date">
+                            <h2>22</h2>
+                            <p>dec</p>
+                        </div>
+                         <p>event name</p>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="orgs-formRequest">
               <form action="" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
+        
               <div class="form-container">
               <section>
                   <h2>I. Event Details:</h2>

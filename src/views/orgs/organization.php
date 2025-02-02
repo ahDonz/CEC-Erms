@@ -51,6 +51,7 @@ $events = $orgsData->fetchEventRequests($conn, $organization_name);
                                     <p><?= htmlspecialchars($event['event_description']) ?></p>
                                 </div>
                                 <div class="details-seemore">
+                                    <p>status</p>
                                     <a href="event_details.php?event_id=<?= $event['event_id'] ?>">See More</a>
                                 </div>
                             </div>
@@ -73,7 +74,7 @@ $events = $orgsData->fetchEventRequests($conn, $organization_name);
 
             <!-- Members List -->
             <div class="orgs-member">
-                <div class="member-header">gt=
+                <div class="member-header">
                     <h2>Members</h2>
                     <a href="router.php?page=Account">See All</a>
                 </div>

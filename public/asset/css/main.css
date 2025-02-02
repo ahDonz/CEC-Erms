@@ -1274,6 +1274,18 @@ a{
  .request-details .details-seemore{
     text-align: end;
     margin: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+ }
+ .request-details .details-seemore a:hover{
+    border-bottom: 2px solid rgb(76, 108, 177);
+ }
+ .request-details .details-seemore p{
+    font-size: 15px;
+    position: relative;
+    top: 10px;
+    left: -10px;
  }
  .orgs_main .orgs-content{
     border: var(--main-border);
@@ -1940,15 +1952,276 @@ a{
     border: var(--main-border);
     width: 30%;
     margin-right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: column;
+    padding: 5px 0px;
+}
+    
+.orgs_main .list-request .list-planned{
+    border: var(--main-border);
+    width: 95%;
+    height: 35vh;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+   
+}
+.orgs_main .list-request .list-planned .planned-button{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 30px;
+    border: var(--main-border);
+}
+.orgs_main .list-request .list-planned .planned-button button{
+    width: 50px;
     
 }
+.orgs_main .list-request .list-planned .planned-list {
+    border: var(--main-border);
+    height: 25vh;
+    width: 98%;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+
+.orgs_main .list-request .list-planned .planned-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.orgs_main .list-request .list-planned .planned-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.orgs_main .list-request .list-planned .planned-list::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.orgs_main .list-request .list-planned .planned-list::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+
+.list-request-data .request-list .list , .list-planned .planned-list .list{
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    align-items: center;
+    margin-top: 5px;
+    width: 90%;
+    height: 55px;
+    min-height: 55px;
+    padding: 0px 5px;
+    border: var(--main-border);
+    text-transform: capitalize;
+    border-radius: 5px;
+}
+.list-request-data .request-list .list p , .list-planned .planned-list .list p{
+    font-size: 12px;
+}
+.list-request-data .request-list .list .date , .list-planned .planned-list .list .date{
+    display: flex;
+    flex-direction: column;
+    line-height: 15px;
+    align-items: center;
+    font-size: 15px;
+    height: 40px;
+    min-height: 40px;
+
+}
+.list-request-data .request-list .list .date h2 , .list-planned .planned-list .list .date h2{
+    font-weight: 500;
+    font-size: 21px
+}
+
+
+.orgs_main .list-request .list-request-data{
+    width: 95%;
+    height: 60vh;
+    border: var(--main-border);
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+
+}
+.orgs_main .list-request .list-request-data .request-button{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 30px;
+    border: var(--main-border);
+}
+.orgs_main .list-request .list-request-data .request-list {
+    border: var(--main-border);
+    height: 58vh;
+    width: 98%;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+.orgs_main .list-request .list-request-data .request-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.orgs_main .list-request .list-request-data .request-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.orgs_main .list-request .list-request-data .request-list::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.orgs_main .list-request .list-request-data .request-list::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+
 .orgs_main .orgs-formRequest{
     display: flex;
     height: 99vh;
     align-items: center;
     justify-content: center;
     overflow-y: scroll;
+    overflow-x: hidden;
     max-width: 860px;
+    width: 100%;
+}
+
+.orgs-formRequest .form-container {
+    width: 100%;
+    margin: 5px 10px 5px 5px;
+   }
+
+/* Title */
+ .orgs-formRequest h1 {
+   text-align: center;
+   font-size: 28px;
+   margin-bottom: 20px;
+   color: #333;
+}
+
+/* Section headings */
+
+/* Form labels */
+.orgs-formRequest label {
+   font-size: 16px;
+   margin-bottom: 8px;
+   display: block;
+   color: #555;
+}
+
+/* Form container for each input element */
+.orgs-formRequest .form-col {
+   margin-bottom: 15px;
+}
+
+/* Flex layout for time and date pairs */
+.orgs-formRequest .form-row {
+   display: flex;
+   margin-bottom: 15px;
+}
+/* Ensuring styles apply only within .orgs-formRequest */
+.orgs-formRequest input[type="text"],
+.orgs-formRequest input[type="number"],
+.orgs-formRequest input[type="datetime-local"],
+.orgs-formRequest input[type="time"],
+.orgs-formRequest input[type="date"],
+.orgs-formRequest textarea,
+.orgs-formRequest select,
+.orgs-formRequest input[type="file"] {
+   width: 96%;
+   padding: 10px;
+   border: 1px solid #ddd;
+   border-radius: 4px;
+   font-size: 16px;
+   transition: border 0.3s ease;
+}
+
+/* Input fields inside form-row within .orgs-formRequest */
+.orgs-formRequest .form-row input[type="time"],
+.orgs-formRequest .form-row input[type="date"] {
+   width: 359px;  /* Ensures two inputs in a row */
+}
+
+/* Focused input fields */
+.orgs-formRequest input[type="text"]:focus,
+.orgs-formRequest input[type="number"]:focus,
+.orgs-formRequest input[type="time"]:focus,
+.orgs-formRequest input[type="date"]:focus,
+.orgs-formRequest textarea:focus {
+   border-color: #6c5ce7;
+   outline: none;
+}
+
+/* Textarea inside .orgs-formRequest */
+.orgs-formRequest textarea {
+   resize: vertical;
+   height: 100px;
+}
+
+/* Select dropdown inside .form-row */
+.orgs-formRequest .form-row .form-col select {
+   display: flex;
+   align-items: center;
+   width: 360px;
+}
+
+
+
+/* Form labels */
+
+
+/* Form container for each input element */
+
+/* Flex layout for time and date pairs */
+.orgs-formRequest .form-row {
+   display: flex;
+   gap: 20px;  /* Space between the two elements */
+   margin-bottom: 15px;
+}
+
+/* Checkbox group */
+.orgs-formRequest .checkbox-group {
+   display: flex;
+   flex-direction: column;
+}
+
+.orgs-formRequest .checkbox-group .group {
+   display: flex;
+   flex-direction: column;
+}
+
+/* Button styling */
+.orgs-formRequest .form-container button {
+   width: 100%;
+   padding: 12px;
+   background-color: #6c5ce7;
+   color: white;
+   border: none;
+   border-radius: 4px;
+   font-size: 18px;
+   cursor: pointer;
+   transition: background-color 0.3s ease;
+}
+
+.orgs-formRequest .form-container button:hover {
+   background-color: #5a4bbf;
+}
+.orgs-formRequest .form-container {
+   margin-top: 810px;
 }
 
 .admin_main .orgs_details_main{
