@@ -1,6 +1,7 @@
 <?php
 include './src/path/database.php';
 require_once './src/controllers/OrgsData.php';
+require_once './src/controllers/Process.php';
 
 session_start();
 
@@ -141,6 +142,15 @@ $buildings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $orgsData = new orgsData($conn, $organization_name);
 $events = $orgsData->fetchEventRequests($conn, $organization_name);
+
+
+
+
+
+
+
+
+
 ?>
 
 
@@ -149,10 +159,33 @@ $events = $orgsData->fetchEventRequests($conn, $organization_name);
     <?php include './public/includes/sideBar-orgs.php'; ?>
     <div class="orgs_main">
         <div class="list-request">
+           
+                <div id="calendar_event_modal">
+                <div class="modal-content-calendar">
+                    <h2>Add Event</h2>
+                    <form action='' id="eventForm" method="POST">
+                        <label for="event_date">Select Date:</label>
+                        <input type="date" id="event_date" name="event_date" required>
+
+                        <label for="event_name">Event Name:</label>
+                        <input type="text" id="event_name" name="event_name" placeholder="Enter event name" required>
+
+                        <input type="hidden" id="organization_name" name="organization_name" value="<?php echo $_SESSION['organization_name']; ?>">
+
+                        <div class="modal-btns_calendar">
+                            <button type="button" id="saveCalendarModal">Save</button> <!-- Button type is changed to button -->
+                            <button type="button" class="closeModalBtn_calendar">Close</button>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+
+
             <div class="list-planned">
                 <div class="planned-button">
                     <p>calendar event</p>
-                    <button>add</button>
+                    <button id="openModal_calendar">Add</button>
+
                 </div>
                 <div class="planned-list">
                     <div class="list"> 
@@ -395,15 +428,67 @@ function validateForm() {
         return false;
     }
 
-    // If all conditions pass, submit the form
     return true;
 }
 
-// Add event listener to the form's submit event
 document.querySelector("form").addEventListener("submit", function(event) {
     if (!validateForm()) {
-        event.preventDefault(); // Prevent form submission if validation fails
+        event.preventDefault();
     }
 });
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const openModalBtn = document.getElementById("openModal_calendar");
+    const modal = document.getElementById("calendar_event_modal");
+    const closeModalBtn = document.querySelector(".closeModalBtn_calendar");
+
+    // Open Modal
+    if (openModalBtn) {
+        openModalBtn.addEventListener("click", function () {
+            modal.style.display = "flex";
+        });
+    }
+
+    // Close Modal
+    if (closeModalBtn) {
+        closeModalBtn.addEventListener("click", function () {
+            modal.style.display = "none";
+        });
+    }
+
+    // Close when clicking outside the modal
+    window.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            modal.style.display = "none";
+        }
+    });
+});
+
+
+document.getElementById('saveCalendarModal').addEventListener('click', function() {
+        // Get the form element
+        var form = document.getElementById('eventForm');
+        
+        // Validate form fields (optional but recommended)
+        var eventDate = document.getElementById('event_date').value;
+        var eventName = document.getElementById('event_name').value;
+
+        if (!eventDate || !eventName) {
+            alert("Please fill in all fields.");
+            return;
+        }
+
+        // Submit the form programmatically
+        form.submit();  // This triggers the form submission to inser.php
+    });
+
+    // Optional: Handle the close button to hide the modal
+    document.querySelector('.closeModalBtn_calendar').addEventListener('click', function() {
+        // Close the modal (you can adjust this to your modal hide functionality)
+        document.getElementById('calendar_event_modal').style.display = 'none';
+    });
 
 </script>

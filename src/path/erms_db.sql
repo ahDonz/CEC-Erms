@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Feb 02, 2025 at 04:51 PM
+-- Generation Time: Feb 03, 2025 at 08:26 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -44,6 +44,28 @@ INSERT INTO `buildings` (`building_id`, `building_name`, `building_code`) VALUES
 (4, 'Gaisano Building', 'G'),
 (5, 'Kinder Building', 'K'),
 (6, 'Elementary Building', 'E');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `calendar_events`
+--
+
+CREATE TABLE `calendar_events` (
+  `id` int(11) NOT NULL,
+  `event_name` varchar(255) NOT NULL,
+  `event_date` date NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `organization_name` varchar(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+--
+-- Dumping data for table `calendar_events`
+--
+
+INSERT INTO `calendar_events` (`id`, `event_name`, `event_date`, `created_at`, `organization_name`) VALUES
+(1, '12312', '2312-12-31', '2025-02-03 05:50:18', 'Atalaya Republication'),
+(2, '21312', '0023-12-31', '2025-02-03 05:51:38', 'Atalaya Republication');
 
 -- --------------------------------------------------------
 
@@ -103,7 +125,8 @@ INSERT INTO `event_files` (`file_id`, `event_id`, `safety_check`, `additional_fi
 (10, 10, 0, NULL, NULL),
 (11, 11, 5, NULL, NULL),
 (12, 12, 0, NULL, NULL),
-(13, 13, 123, NULL, NULL);
+(13, 13, 123, NULL, NULL),
+(14, 14, 0, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -127,7 +150,8 @@ INSERT INTO `event_location` (`location_id`, `event_id`, `building_name`, `room_
 (10, 10, 'Kinder Building', '201', '15'),
 (11, 11, 'Elementary Building', '204', '12'),
 (12, 12, 'High School Building', '201', '123'),
-(13, 13, 'ANNEX Building', '201', '123');
+(13, 13, 'ANNEX Building', '201', '123'),
+(14, 14, 'High School Building', '303', '123');
 
 -- --------------------------------------------------------
 
@@ -150,7 +174,8 @@ INSERT INTO `event_organization` (`org_id`, `event_id`, `role`, `organization_na
 (10, 10, 'orgs', 'Atalaya Republication'),
 (11, 11, 'orgs', 'Obon de Tentro Chorale'),
 (12, 12, 'orgs', 'Task-Force'),
-(13, 13, 'orgs', 'Kahayag Dance Company');
+(13, 13, 'orgs', 'Kahayag Dance Company'),
+(14, 14, 'orgs', 'Atalaya Republication');
 
 -- --------------------------------------------------------
 
@@ -179,7 +204,8 @@ INSERT INTO `event_request` (`event_id`, `event_name`, `start_date`, `end_date`,
 (10, 'photo booth', '2025-03-11', '2025-03-15', '08:23:00', '17:30:00', 'photophotophotophotophotophotophotophotophotophotophotophoto', 12, '2025-02-02 13:53:10', 'Pending'),
 (11, 'singing', '2025-12-15', '2025-12-17', '07:00:00', '12:00:00', '123', 23, '2025-02-02 14:54:58', 'Pending'),
 (12, 'prison break', '2025-11-21', '2025-11-25', '09:00:00', '10:30:00', '123', 123, '2025-02-02 15:04:35', 'Pending'),
-(13, 'dance party', '2025-05-24', '2025-06-12', '08:00:00', '10:00:00', '123', 123, '2025-02-02 15:07:10', 'Pending');
+(13, 'dance party', '2025-05-24', '2025-06-12', '08:00:00', '10:00:00', '123', 123, '2025-02-02 15:07:10', 'Pending'),
+(14, '1213', '2025-12-31', '2025-12-31', '07:31:00', '12:31:00', '213', 23, '2025-02-03 05:58:25', 'Pending');
 
 -- --------------------------------------------------------
 
@@ -372,6 +398,12 @@ ALTER TABLE `buildings`
   ADD UNIQUE KEY `building_code` (`building_code`);
 
 --
+-- Indexes for table `calendar_events`
+--
+ALTER TABLE `calendar_events`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `cec_account`
 --
 ALTER TABLE `cec_account`
@@ -451,6 +483,12 @@ ALTER TABLE `buildings`
   MODIFY `building_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
+-- AUTO_INCREMENT for table `calendar_events`
+--
+ALTER TABLE `calendar_events`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
 -- AUTO_INCREMENT for table `cec_account`
 --
 ALTER TABLE `cec_account`
@@ -460,25 +498,25 @@ ALTER TABLE `cec_account`
 -- AUTO_INCREMENT for table `event_files`
 --
 ALTER TABLE `event_files`
-  MODIFY `file_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `file_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `event_location`
 --
 ALTER TABLE `event_location`
-  MODIFY `location_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `location_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `event_organization`
 --
 ALTER TABLE `event_organization`
-  MODIFY `org_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `org_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `event_request`
 --
 ALTER TABLE `event_request`
-  MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `items`

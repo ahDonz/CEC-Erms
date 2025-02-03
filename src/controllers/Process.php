@@ -56,5 +56,27 @@ class Process {
 
         return $stmt->execute();
     }
+
+    public function insertEvent($event_name, $event_date, $organization_name) {
+        $date_parts = explode('-', $event_date);
+        $event_month = $date_parts[1];
+        $event_day = $date_parts[2];
+
+        $query = "INSERT INTO calendar_event (event_name, event_month, event_day, created_at, organization_name) 
+                  VALUES (:event_name, :event_month, :event_day, NOW(), :organization_name)";
+        
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':event_name', $event_name);
+        $stmt->bindParam(':event_month', $event_month);
+        $stmt->bindParam(':event_day', $event_day);
+        $stmt->bindParam(':organization_name', $organization_name);
+
+        return $stmt->execute(); 
+    }
+
+    
+
 }
+
+
 ?>

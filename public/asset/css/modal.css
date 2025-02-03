@@ -303,3 +303,121 @@ button {
         transform: translateY(0);
     }
 }
+
+
+
+
+/* Calendar Event Modal - Centered */
+#calendar_event_modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+}
+
+/* Modal Content */
+.modal-content-calendar {
+    background: #fff;
+    padding: 25px;
+    width: 90%;
+    max-width: 750px;
+    border-radius: 12px;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    animation: fadeIn 0.3s ease-out forwards;
+}
+
+/* Title */
+.modal-content-calendar h2 {
+    font-size: 22px;
+    margin-bottom: 15px;
+    color: #333;
+    text-transform: capitalize;
+}
+
+/* Input Fields */
+.modal-content-calendar input[type="date"],
+.modal-content-calendar input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 16px;
+    transition: border 0.3s ease;
+}
+
+.modal-content-calendar input:focus {
+    border-color: #4CAF50;
+    outline: none;
+}
+
+/* Save Button */
+.modal-btns_calendar #saveCalendarModal {
+    width: 100%;
+    padding: 12px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+.modal-btns_calendar #saveCalendarModal:hover {
+    background-color: #45a049;
+}
+
+/* Close Button */
+.modal-btns_calendar .closeModalBtn_calendar {
+    background: #f44336;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+    font-size: 16px;
+    transition: background 0.3s;
+}
+
+.modal-btns_calendar .closeModalBtn_calendar:hover {
+    background: #d32f2f;
+}
+
+/* Button Group */
+.modal-btns_calendar {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.modal-btns_calendar #saveCalendarModal,
+.modal-btns_calendar .closeModalBtn_calendar {
+    width: 48%;
+}
+
+/* Animation for modal fade-in */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
