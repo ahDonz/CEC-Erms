@@ -5,8 +5,8 @@ require_once './src/controllers/OrgsData.php';
 
 session_start();
 
-// Check for session validity
-if (!isset($_SESSION['account_email']) || $_SESSION['role'] !== 'orgs') {
+
+if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SESSION['role'] !== 'dept')) {
     header("Location: router.php?page=login");
     exit();
 }
@@ -15,34 +15,30 @@ $organization_name = $_SESSION['organization_name'];
 $process = new Process($conn);
 $orgsData = new orgsData($conn, $organization_name);
 
-// Handle form submission for adding a new position
+// Handle form submission for adding or updating position
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['position_name'])) {
-    if (isset($_POST['position_id'])) {
+    $positionName = $_POST['position_name'];
+
+    if (isset($_POST['position_id']) && !empty($_POST['position_id'])) {
         $positionId = $_POST['position_id'];
-        $positionName = $_POST['position_name'];
 
-        if (!empty($positionId) && !empty($positionName)) {
-            try {
-                $query = "UPDATE orgs_position SET position_name = :position_name WHERE position_id = :position_id";
-                $stmt = $conn->prepare($query);
-                $stmt->bindParam(':position_name', $positionName, PDO::PARAM_STR);
-                $stmt->bindParam(':position_id', $positionId, PDO::PARAM_INT);
+        try {
+            $query = "UPDATE orgs_position SET position_name = :position_name WHERE position_id = :position_id";
+            $stmt = $conn->prepare($query);
+            $stmt->bindParam(':position_name', $positionName, PDO::PARAM_STR);
+            $stmt->bindParam(':position_id', $positionId, PDO::PARAM_INT);
 
-                if ($stmt->execute()) {
-                    header("Location:router.php?page=addPosition");
-                    exit();
-                } else {
-                    $errorMessage = "Error updating position.";
-                }
-            } catch (PDOException $e) {
-                $errorMessage = "Error: " . $e->getMessage();
+            if ($stmt->execute()) {
+                header("Location: router.php?page=addPosition");
+                exit();
+            } else {
+                $errorMessage = "Error updating position.";
             }
+        } catch (PDOException $e) {
+            $errorMessage = "Error: " . $e->getMessage();
         }
     } else {
-        // If position_id is not set, add a new position
-        $position_name = $_POST['position_name'];
-
-        if ($process->addPosition($position_name, $organization_name)) {
+        if ($process->addPosition($positionName, $organization_name)) {
             header("Location: router.php?page=addPosition");
             exit();
         } else {
@@ -51,13 +47,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['position_name'])) {
     }
 }
 
+// Handle position deletion
 if (isset($_POST['position_id']) && !empty($_POST['position_id'])) {
-    $position_id = intval($_POST['position_id']); 
-
+    $positionId = intval($_POST['position_id']);
     $query = "DELETE FROM orgs_position WHERE position_id = :position_id";
     $stmt = $conn->prepare($query);
-    
-    $stmt->bindValue(':position_id', $position_id, PDO::PARAM_INT);
+    $stmt->bindValue(':position_id', $positionId, PDO::PARAM_INT);
 
     if ($stmt->execute()) {
         $deleteMessage = "Position deleted successfully.";
@@ -66,11 +61,41 @@ if (isset($_POST['position_id']) && !empty($_POST['position_id'])) {
     }
 }
 
+// Delete member
+if (isset($_POST['member_id']) && !empty($_POST['member_id'])) {
+    $member_id = $_POST['member_id'];  // Get the member ID from POST request
+
+    try {
+        // Prepare the delete query
+        $sql = "DELETE FROM orgs_member WHERE id = :member_id";
+        $stmt = $conn->prepare($sql);
+
+        // Bind the member_id to the prepared statement
+        $stmt->bindParam(':member_id', $member_id, PDO::PARAM_INT);
+
+        // Execute the query
+        if ($stmt->execute()) {
+            // Redirect to the page to avoid re-submission on refresh
+            header("Location: router.php?page=addPosition");
+            exit();
+        } else {
+            $deleteMessage = "Error deleting member.";
+        }
+    } catch (PDOException $e) {
+        // Handle errors
+        $deleteMessage = "Error: " . $e->getMessage();
+    }
+}
+
+
+// Fetch positions and members
 $positions = $orgsData->getPositions($organization_name);
+$members = $orgsData->getMembersWithPosition($conn, $organization_name);
 
 // Include header
 include './public/component/header.php';
 ?>
+
 
 <div class="admin_container">
     <?php include './public/includes/sideBar-orgs.php'; ?>
@@ -126,37 +151,41 @@ include './public/component/header.php';
                     <?php include './public/includes/modal/addpositionModal.php' ?>
                     <div class="table-position">
                     <table>
-                            <thead>
-                                <tr>   
-                                    <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Position</th>
-                                    <th>Email</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php if (count($members) > 0): ?>
-                                    <?php $counter = 1; // Initialize counter ?>
-                                    <?php foreach ($members as $member): ?>
-                                        <tr>
-                                            <td><?php echo $counter++; ?></td> <!-- Incremental ID number -->
-                                            <td><?php echo htmlspecialchars($member['name']); ?></td>
-                                            <td><?php echo htmlspecialchars($member['position']); ?></td>
-                                            <td><?php echo htmlspecialchars($member['email']); ?></td>
-                                            <td>
-                                            <button><i class="fas fa-edit"></i> </button> 
-                                            <button><i class="fas fa-trash-alt"></i> </button> 
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
+                        <thead>
+                            <tr>   
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Position</th>
+                                <th>Email</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (count($members) > 0): ?>
+                                <?php $counter = 1; // Initialize counter ?>
+                                <?php foreach ($members as $member): ?>
                                     <tr>
-                                        <td colspan="5">No members found.</td>
+                                        <td><?php echo $counter++; ?></td> <!-- Incremental ID number -->
+                                        <td><?php echo htmlspecialchars($member['name']); ?></td> <!-- Using sanitized data -->
+                                        <td><?php echo htmlspecialchars($member['position']); ?></td> <!-- Using sanitized data -->
+                                        <td><?php echo htmlspecialchars($member['email']); ?></td> <!-- Using sanitized data -->
+                                        <td>
+                                            <form method="POST" action="" style="display:inline;">
+                                                <input type="hidden" name="member_id" value="<?php echo $member['id']; ?>">
+                                                <button type="submit" class="delete-btn"><i class="fas fa-trash-alt"></i> Delete</button> <!-- Delete button -->
+                                            </form>
+                                        </td>
                                     </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="5">No members found.</td>
+                                </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+
+
 
                     </div>
 
@@ -237,6 +266,18 @@ window.onclick = function(event) {
         modal.style.display = 'none';
     }
 }
+
+
+  const deleteButtons = document.querySelectorAll('.delete-btn');
+
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function(event) {
+            const confirmation = confirm("Are you sure you want to delete this member?");
+            if (!confirmation) {
+                event.preventDefault(); // Prevent form submission if the user cancels
+            }
+        });
+    });
 </script>
 </body>
 </html>

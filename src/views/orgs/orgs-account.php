@@ -5,7 +5,8 @@ require_once './src/controllers/OrgsData.php';
 
 session_start();
 
-if (!isset($_SESSION['account_email']) || $_SESSION['role'] !== 'orgs') {
+
+if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SESSION['role'] !== 'dept')) {
     header("Location: router.php?page=login");
     exit();
 }
@@ -39,7 +40,6 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <th>Email</th>
                                 <th>Phone Number</th>
                                 <th>Address</th>
-                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -52,10 +52,7 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <td><?php echo htmlspecialchars($member['email']); ?></td>
                                         <td><?php echo htmlspecialchars($member['phone_number']); ?></td>
                                         <td><?php echo htmlspecialchars($member['address']); ?></td>
-                                        <td>
-                                        <button class="view-btn"> <i class="fas fa-eye"></i>  </button>
-
-                                        </td>
+                                        
                                     </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>

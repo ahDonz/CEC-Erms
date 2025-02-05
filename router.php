@@ -15,7 +15,8 @@ $pages = [
     'addMember' => ['file' => 'src/views/orgs/orgs-addMember.php', 'title' => 'addMember Page'],
     'UpdateAccount' => ['file' => 'src/views/orgs/orgs-UpdateAccount.php', 'title' => 'UpdateAccount Page'],
     'addPosition' => ['file' => 'src/views/orgs/orgs-addPosition.php', 'title' => 'addPosition Page'],
-    'addRequest' => ['file' => 'src/views/orgs/orgsRequestPage.php', 'title' => 'addRequest Page']
+    'addRequest' => ['file' => 'src/views/orgs/orgsRequestPage.php', 'title' => 'addRequest Page'],
+    'viewRequest' => ['file' => 'src/views/orgs/orgs-viewRequest.php', 'title' => 'viewRequest Page']
 
 ];
 

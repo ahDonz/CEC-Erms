@@ -81,7 +81,6 @@ function switchTab(tab) {
     document.getElementById(tabId).classList.add('active');
 }
 
-// Function to fetch and update members list
 function fetchMembers(orgsName) {
     fetch('router.php?page=orgsList', {
         method: 'POST',
@@ -147,3 +146,4 @@ function initializeOrganizationClicks() {
 // Run the initialization functions
 initializeTabs();
 initializeOrganizationClicks();
+

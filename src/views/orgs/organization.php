@@ -4,8 +4,7 @@ require_once './src/controllers/OrgsData.php';
 
 session_start();
 
-// Check if the user is logged in and is an organization
-if (!isset($_SESSION['account_email']) || $_SESSION['role'] !== 'orgs') {
+if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SESSION['role'] !== 'dept')) {
     header("Location: router.php?page=login");
     exit();
 }

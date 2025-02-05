@@ -45,13 +45,16 @@
     <div class="success" id="success-message"><?php echo $success_message; ?></div>
 <?php endif; ?>
 
+
 <div id="modal-createOrgs" class="modal-createOrgs">
     <div class="modal-content2">
-          
         <h3>Create Organization</h3>
         <form method="POST" action="" enctype="multipart/form-data">
-            <label for="account_username">Username:</label><br>
+            <label for="account_username">Organization Name:</label><br>
             <input type="text" id="account_username" name="account_username" required><br><br>
+
+            <label for="account_coordinator">Coordinator Name:</label><br>
+            <input type="text" id="account_coordinator" name="account_coordinator" required><br><br>
 
             <label for="account_email">Email:</label><br>
             <input type="email" id="account_email" name="account_email" required><br><br>
@@ -60,7 +63,14 @@
             <input type="password" id="account_password" name="account_password" required><br><br>
 
             <label for="profile_image">Profile Image:</label><br>
-            <input type="file" id="profile_image" name="profile_image" accept="image/*"><br><br>
+            <input type="file" id="profile_image" name="profile_image" accept="image/*" required><br><br>
+
+            <label for="orgs_department">Select Type:</label><br>
+            <select id="orgs_department" name="role" required>
+                <option value="" disabled selected>Select an option</option>
+                <option value="orgs">Organization</option>
+                <option value="dept">Department</option>
+            </select><br><br>
 
             <div class="modalcreate-btn">
                 <input type="submit" name="submit" value="Create Account">
@@ -70,7 +80,8 @@
     </div>
 </div>
 
-<!-- JavaScript to Close Modal -->
+
+
 
 
 

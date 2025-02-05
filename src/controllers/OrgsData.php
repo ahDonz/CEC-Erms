@@ -45,6 +45,8 @@ class orgsData {
                     
         return $positions; 
     }
+
+
     public function getOrganizationAndMembers() {
 
         $organizationData = $this->getOrganizationData();
@@ -100,8 +102,88 @@ class orgsData {
         
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    function fetchOrganizationDetails($conn, $organization_name) {
+        $sql = "SELECT 
+                    id, organization_name, organization_coordinator, 
+                    organization_email, img_org, organization_details, 
+                    organization_mission, organization_vision, organization_goal  
+                FROM orgs_user 
+                WHERE organization_name = :organization_name";  
+    
+        $stmt = $conn->prepare($sql);
+        $stmt->bindParam(':organization_name', $organization_name, PDO::PARAM_STR);
+        $stmt->execute();
+        
+        return $stmt->fetch(PDO::FETCH_ASSOC); 
+    }
+    
+
+
+    function getCalendarEvents($conn) {
+    try {
+        // Prepare the SQL query to fetch the necessary fields
+        $sql = "SELECT id, event_name, event_date, created_at, organization_name FROM calendar_events";
+        $stmt = $conn->prepare($sql);
+        $stmt->execute();
+
+        // Fetch all results as an associative array
+        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        // Return the events array
+        return $events;
+    } catch (PDOException $e) {
+        // Handle any errors (e.g., database connection issues)
+        echo "Error: " . $e->getMessage();
+        return false;
+    }
+    }
+
+
+function getMembersWithPosition( $conn , $organization_name) {
+    // SQL query to join orgs_member and orgs_position based on position_id and orgs_id
+    $query = "
+        SELECT 
+            m.id AS member_id, 
+            m.name AS member_name, 
+            m.position AS member_position, 
+            m.course_year, 
+            m.email, 
+            m.phone_number, 
+            m.address, 
+            m.image, 
+            m.orgs_id, 
+            p.position_name
+        FROM 
+            orgs_member m
+        JOIN 
+            orgs_position p ON m.position = p.position_id
+        WHERE 
+            m.orgs_id IN (SELECT id FROM orgs_user WHERE organization_name = :organization_name)
+    ";
+    
+    // Prepare the statement
+    $stmt = $conn->prepare($query);
+    
+    // Bind the session organization name to the prepared statement
+    $stmt->bindParam(':organization_name', $organization_name, PDO::PARAM_STR);
+    
+    // Execute the query
+    $stmt->execute();
+    
+    // Fetch and return the results
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
+
+
+
+
    
 }
+
+
 
 
 
@@ -135,5 +217,132 @@ class orgsDetails  {
         
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
       }
+      function getTotalByStatus($conn) {
+        $statuses = ['approve', 'revise', 'pending', 'upcoming', 'complete'];
+        $totals = [];
+    
+        foreach ($statuses as $status) {
+            $stmt = $conn->prepare("SELECT COUNT(*) AS total FROM event_request WHERE status = ?");
+            $stmt->execute([$status]);
+            $result = $stmt->fetch();
+            $totals[$status] = $result['total'] ?? 0;
+        }
+    
+        // Get the total number of all events
+        $stmt = $conn->prepare("SELECT COUNT(*) AS total FROM event_request");
+        $stmt->execute();
+        $result = $stmt->fetch();
+        $totals['all'] = $result['total'] ?? 0;
+    
+        return $totals;
+    }
+    
+    function getTotalAccounts($conn, $role = null) {
+        if ($role) {
+            $stmt = $conn->prepare("SELECT COUNT(*) AS total_accounts FROM orgs_user WHERE role = ?");
+            $stmt->execute([$role]);
+        } else {
+            $stmt = $conn->prepare("SELECT COUNT(*) AS total_accounts FROM orgs_user");
+            $stmt->execute();
+        }
+    
+        $result = $stmt->fetch();
+        return $result['total_accounts'] ?? 0;
+    }
+    function fetchAllEvents($conn, $role = null) {
+        // SQL to fetch all events, with an optional filter based on role
+        $sql = "SELECT 
+                    er.event_id, er.event_name, er.start_date, er.end_date, 
+                    er.start_time, er.end_time, er.event_description, er.status,
+                    el.building_name, el.room_number, el.specific_location, 
+                    ef.safety_check, ef.additional_files, ef.agenda_file, 
+                    eo.organization_name, eo.role  
+                FROM event_request er
+                LEFT JOIN event_location el ON er.event_id = el.event_id
+                LEFT JOIN event_files ef ON er.event_id = ef.event_id
+                LEFT JOIN event_organization eo ON er.event_id = eo.event_id";
+    
+        if ($role) {
+            $sql .= " WHERE eo.role = :role";
+        }
+    
+        $sql .= " ORDER BY er.start_date DESC";  
+    
+        // Prepare and execute the query
+        $stmt = $conn->prepare($sql);
+    
+        // Bind the role parameter if provided
+        if ($role) {
+            $stmt->bindParam(':role', $role, PDO::PARAM_STR);
+        }
+    
+        $stmt->execute();
+        
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);  // Fetch all events and return them
+    }
+    
+    function getAccountOrgDetails( $conn) {
+        $sql = "
+            SELECT 
+                cec.id AS cec_id, 
+                cec.account_username, 
+                cec.account_email, 
+                cec.account_password, 
+                cec.role, 
+                cec.org_id,
+                org.id AS org_record_id,
+                org.organization_name, 
+                org.organization_coordinator, 
+                org.organization_email, 
+                org.img_org, 
+                org.organization_details, 
+                org.organization_mission, 
+                org.organization_vision, 
+                org.organization_goal
+            FROM 
+                cec_account cec
+            JOIN 
+                orgs_user org ON cec.org_id = org.org_id
+        ";
+    
+        $stmt = $conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getAccountOrgDetailsById($conn, $orgId) {
+        $sql = "
+            SELECT 
+                cec.id AS cec_id, 
+                cec.account_username, 
+                cec.account_email, 
+                cec.account_password, 
+                cec.role, 
+                cec.org_id,
+                org.id AS org_record_id,
+                org.organization_name, 
+                org.organization_coordinator, 
+                org.organization_email, 
+                org.img_org, 
+                org.organization_details, 
+                org.organization_mission, 
+                org.organization_vision, 
+                org.organization_goal
+            FROM 
+                cec_account cec
+            JOIN 
+                orgs_user org ON cec.org_id = org.org_id
+            WHERE 
+                org.id = :orgId
+        ";  // Make sure this part is correct, particularly the WHERE clause.
+    
+        $stmt = $conn->prepare($sql);
+        $stmt->bindParam(':orgId', $orgId, PDO::PARAM_INT);
+        $stmt->execute();
+    
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    
+    
 }
 ?>

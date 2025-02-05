@@ -25,9 +25,13 @@ class Process {
 
     public function addMember($name, $position, $courseYear, $email, $phoneNumber, $address, $organizationName, $imagePath) {
         $orgsId = $this->getOrgIdByName($organizationName);
+        
+        // Ensure the organization exists
         if ($orgsId === null) {
-            return false;  
+            return "Error: Organization does not exist.";
         }
+    
+        // Proceed with adding the member
         $query = "INSERT INTO orgs_member (name, position, course_year, email, phone_number, address, image, orgs_id) 
                 VALUES (:name, :position, :course_year, :email, :phone_number, :address, :image, :orgs_id)";
         $stmt = $this->conn->prepare($query);
@@ -39,9 +43,15 @@ class Process {
         $stmt->bindParam(':address', $address);
         $stmt->bindParam(':image', $imagePath);
         $stmt->bindParam(':orgs_id', $orgsId);
-
-        return $stmt->execute();
+    
+        if ($stmt->execute()) {
+            return true;  
+        } else {
+            return "Error: Failed to add member.";
+        }
     }
+    
+
 
     public function addPosition($positionName, $organizationName) {
         $orgsId = $this->getOrgIdByName($organizationName);
@@ -56,6 +66,39 @@ class Process {
 
         return $stmt->execute();
     }
+
+
+function updateOrganizationDetails($conn, $organization_name, $organization_mission, $organization_vision, $organization_goal) {
+    try {
+        $sql = "UPDATE orgs_user 
+                SET organization_mission = :organization_mission, 
+                    organization_vision = :organization_vision, 
+                    organization_goal = :organization_goal
+                WHERE organization_name = :organization_name";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bindParam(':organization_mission', $organization_mission, PDO::PARAM_STR);
+        $stmt->bindParam(':organization_vision', $organization_vision, PDO::PARAM_STR);
+        $stmt->bindParam(':organization_goal', $organization_goal, PDO::PARAM_STR);
+        $stmt->bindParam(':organization_name', $organization_name, PDO::PARAM_STR);
+        
+        if ($stmt->execute()) {
+            $_SESSION['success_message'] = "Organization details updated successfully!";
+        } else {
+            $_SESSION['error_message'] = "Update failed. Please try again.";
+        }
+    } catch (PDOException $e) {
+        $_SESSION['error_message'] = "Database error: " . $e->getMessage();
+    }
+}
+
+
+
+
+
+
+
+
 
     public function insertEvent($event_name, $event_date, $organization_name) {
         $date_parts = explode('-', $event_date);

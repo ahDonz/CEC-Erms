@@ -5,11 +5,11 @@ require_once './src/controllers/Process.php';
 
 session_start();
 
-// Ensure the user is logged in and is part of the organization
-if (!isset($_SESSION['account_email']) || $_SESSION['role'] !== 'orgs') {
+if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SESSION['role'] !== 'dept')) {
     header("Location: router.php?page=login");
     exit();
 }
+
 
 // Get the organization name from the session
 $organization_name = $_SESSION['organization_name'];

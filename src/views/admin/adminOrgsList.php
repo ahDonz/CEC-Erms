@@ -1,6 +1,7 @@
 <?php
 include './src/path/database.php';
 include './src/controllers/AccountHandler.php';
+include './src/controllers/OrgsData.php';
 session_start();
 
 // Check if the user is logged in and has the correct role
@@ -11,20 +12,9 @@ if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'admin' && $_SE
 
 // Get the user's role
 $userRole = $_SESSION['role'];
-try {
-    $query = "SELECT * FROM orgs_user";
-    $stmt = $conn->prepare($query);
-    $stmt->execute();
+$orgDetails = new orgsDetails($conn);
+$getOrgs = $orgDetails->getAccountOrgDetails($conn);
 
-    $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    if (!$organizations) {
-        $organizations = []; 
-    }
-
-} catch (PDOException $e) {
-    echo "Error: " . $e->getMessage();
-}
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name'])) {
     $organization_name = $_POST['organization_name'];
 
@@ -168,25 +158,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name']))
 
                         </div>
                         <div class="orgs-list">
-                        <?php if (count($organizations) > 0): ?>
-                            <?php foreach ($organizations as $org): ?>
-                                <div class="list" 
+                        <?php if (!empty($getOrgs)) : ?>
+                            <?php foreach ($getOrgs as $org) : ?>
+                                <?php 
+                                if ($userRole === 'admin' && $org['role'] !== 'orgs') {
+                                    continue;
+                                }
+                                ?>
+                                <div class="list"
                                     orgsName-data="<?php echo htmlspecialchars($org['organization_name']); ?>"
                                     orgsCoodinator-data="<?php echo htmlspecialchars($org['organization_coordinator']); ?>"
                                     orgsDetals-data="<?php echo htmlspecialchars($org['organization_details']); ?>"
                                     orgsImg-data="<?php echo !empty($org['img_org']) ? './public/asset/uploads/' . $org['img_org'] : './public/asset/img/default.png'; ?>">
                                     <img src="<?php echo !empty($org['img_org']) ? './public/asset/uploads/' . $org['img_org'] : './public/asset/img/default.png'; ?>" alt="">
                                     <h3><?php echo htmlspecialchars($org['organization_name']); ?></h3>
-                                    <button class="view-details" title="View Details" onclick="location.href = 'router.php?page=orgsDetails';">
-                                            <i class="fas fa-chevron-right"></i>
+                                    <button class="view-details" title="View Details" onclick="location.href = 'router.php?page=orgsDetails&id=<?php echo $org['org_record_id']; ?>';">
+                                        <i class="fas fa-chevron-right"></i>
                                     </button>
-                                        </div>
-                                    <?php endforeach; ?>
-                            <?php else: ?>
-                                <p>No organizations found.</p>
-                            <?php endif; ?>
-
-                        </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php else : ?>
+                            <p>No organizations found.</p>
+                        <?php endif; ?>
+                    </div>
                     </div>
                 </div>
             </div>

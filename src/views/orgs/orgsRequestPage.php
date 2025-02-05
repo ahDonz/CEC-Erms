@@ -5,6 +5,13 @@ require_once './src/controllers/Process.php';
 
 session_start();
 
+
+if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SESSION['role'] !== 'dept')) {
+    header("Location: router.php?page=login");
+    exit();
+}
+
+
 $organization_name = $_SESSION['organization_name'];
 $userRole = $_SESSION['role'];
 
@@ -144,10 +151,7 @@ $orgsData = new orgsData($conn, $organization_name);
 $events = $orgsData->fetchEventRequests($conn, $organization_name);
 
 
-
-
-
-
+$calendarEvents = $orgsData->getCalendarEvents($conn);
 
 
 
@@ -159,43 +163,33 @@ $events = $orgsData->fetchEventRequests($conn, $organization_name);
     <?php include './public/includes/sideBar-orgs.php'; ?>
     <div class="orgs_main">
         <div class="list-request">
-           
-                <div id="calendar_event_modal">
-                <div class="modal-content-calendar">
-                    <h2>Add Event</h2>
-                    <form action='' id="eventForm" method="POST">
-                        <label for="event_date">Select Date:</label>
-                        <input type="date" id="event_date" name="event_date" required>
-
-                        <label for="event_name">Event Name:</label>
-                        <input type="text" id="event_name" name="event_name" placeholder="Enter event name" required>
-
-                        <input type="hidden" id="organization_name" name="organization_name" value="<?php echo $_SESSION['organization_name']; ?>">
-
-                        <div class="modal-btns_calendar">
-                            <button type="button" id="saveCalendarModal">Save</button> <!-- Button type is changed to button -->
-                            <button type="button" class="closeModalBtn_calendar">Close</button>
-                        </div>
-                    </form>
-                    </div>
-                </div>
+            
 
 
             <div class="list-planned">
                 <div class="planned-button">
                     <p>calendar event</p>
-                    <button id="openModal_calendar">Add</button>
 
                 </div>
                 <div class="planned-list">
-                    <div class="list"> 
-                        <div class="date">
-                            <h2>22</h2>
-                            <p>dec</p>
-                        </div>
-                        <p>event_name</p>
-                    </div>
+                    <?php if (!empty($calendarEvents)): ?>
+                        <?php foreach ($calendarEvents as $calendarEvent): ?>
+                            <?php if ($_SESSION['organization_name'] === $calendarEvent['organization_name']): ?>
+                                <div class="list">
+                                    <div class="date">
+                                        <h2><?= date('d', strtotime($calendarEvent['event_date'])) ?></h2>
+                                        <p><?= strtolower(date('M', strtotime($calendarEvent['event_date']))) ?></p>
+                                    </div>
+                                    <p><?= htmlspecialchars($calendarEvent['event_name']) ?></p>
+                                </div>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p>No events found.</p>
+                    <?php endif; ?>
                 </div>
+
+
             </div>
             <div class="list-request-data">
                 <div class="request-button">
@@ -220,8 +214,7 @@ $events = $orgsData->fetchEventRequests($conn, $organization_name);
             </div>
         </div>
         <div class="orgs-formRequest">
-              <form action="" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
-        
+            <form action="" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
               <div class="form-container">
               <section>
                   <h2>I. Event Details:</h2>
@@ -387,55 +380,55 @@ document.querySelector("form").addEventListener("submit", function(event) {
         alert("Please select a room before submitting the event.");
     }
 });
-function validateForm() {
-    const startDate = document.getElementById('start_date').value;
-    const endDate = document.getElementById('end_date').value;
-    const startTime = document.getElementById('start_time').value;
-    const endTime = document.getElementById('end_time').value;
+        function validateForm() {
+            const startDate = document.getElementById('start_date').value;
+            const endDate = document.getElementById('end_date').value;
+            const startTime = document.getElementById('start_time').value;
+            const endTime = document.getElementById('end_time').value;
 
-    // Get current date and time
-    const currentDate = new Date();
-    const currentDateString = currentDate.toISOString().split('T')[0]; // Current date in YYYY-MM-DD format
-    const currentTime = currentDate.getHours() * 100 + currentDate.getMinutes(); // Current time in HHMM format
+            // Get current date and time
+            const currentDate = new Date();
+            const currentDateString = currentDate.toISOString().split('T')[0]; // Current date in YYYY-MM-DD format
+            const currentTime = currentDate.getHours() * 100 + currentDate.getMinutes(); // Current time in HHMM format
 
-    // Convert selected dates to Date objects
-    const startDateObj = new Date(startDate);
-    const endDateObj = new Date(endDate);
+            // Convert selected dates to Date objects
+            const startDateObj = new Date(startDate);
+            const endDateObj = new Date(endDate);
 
-    // Calculate the minimum start date which is 2 days ahead of current date
-    const twoDaysAhead = new Date(currentDate);
-    twoDaysAhead.setDate(currentDate.getDate() + 2); // Add 2 days to the current date
-    const twoDaysAheadString = twoDaysAhead.toISOString().split('T')[0]; // Convert to YYYY-MM-DD format
+            // Calculate the minimum start date which is 2 days ahead of current date
+            const twoDaysAhead = new Date(currentDate);
+            twoDaysAhead.setDate(currentDate.getDate() + 2); // Add 2 days to the current date
+            const twoDaysAheadString = twoDaysAhead.toISOString().split('T')[0]; // Convert to YYYY-MM-DD format
 
-    // Check if the start date is less than 2 days ahead
-    if (startDateObj < twoDaysAhead) {
-        alert("Start date must be at least 2 days ahead of the current date.");
-        return false;
-    }
+            // Check if the start date is less than 2 days ahead
+            if (startDateObj < twoDaysAhead) {
+                alert("Start date must be at least 2 days ahead of the current date.");
+                return false;
+            }
 
-    // Check if the end date is after the start date
-    if (endDateObj < startDateObj) {
-        alert("End date must be after the start date.");
-        return false;
-    }
+            // Check if the end date is after the start date
+            if (endDateObj < startDateObj) {
+                alert("End date must be after the start date.");
+                return false;
+            }
 
-    // Check if the time is between 11 PM and 4:49 AM
-    const startTimeObj = parseInt(startTime.replace(":", ""));
-    const endTimeObj = parseInt(endTime.replace(":", ""));
+            // Check if the time is between 11 PM and 4:49 AM
+            const startTimeObj = parseInt(startTime.replace(":", ""));
+            const endTimeObj = parseInt(endTime.replace(":", ""));
 
-    if ((startTimeObj >= 2300 || startTimeObj <= 449) || (endTimeObj >= 2300 || endTimeObj <= 449)) {
-        alert("Time cannot be between 11:00 PM and 4:49 AM.");
-        return false;
-    }
+            if ((startTimeObj >= 2300 || startTimeObj <= 449) || (endTimeObj >= 2300 || endTimeObj <= 449)) {
+                alert("Time cannot be between 11:00 PM and 4:49 AM.");
+                return false;
+            }
 
-    return true;
-}
+            return true;
+        }
 
-document.querySelector("form").addEventListener("submit", function(event) {
-    if (!validateForm()) {
-        event.preventDefault();
-    }
-});
+            document.querySelector("form").addEventListener("submit", function(event) {
+                if (!validateForm()) {
+                    event.preventDefault();
+                }
+            });
 
 
 
@@ -468,27 +461,11 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-document.getElementById('saveCalendarModal').addEventListener('click', function() {
-        // Get the form element
-        var form = document.getElementById('eventForm');
-        
-        // Validate form fields (optional but recommended)
-        var eventDate = document.getElementById('event_date').value;
-        var eventName = document.getElementById('event_name').value;
 
-        if (!eventDate || !eventName) {
-            alert("Please fill in all fields.");
-            return;
-        }
 
-        // Submit the form programmatically
-        form.submit();  // This triggers the form submission to inser.php
-    });
 
-    // Optional: Handle the close button to hide the modal
-    document.querySelector('.closeModalBtn_calendar').addEventListener('click', function() {
-        // Close the modal (you can adjust this to your modal hide functionality)
-        document.getElementById('calendar_event_modal').style.display = 'none';
-    });
+
+
+
 
 </script>

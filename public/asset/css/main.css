@@ -423,6 +423,7 @@ a{
     color: white;
   }
   
+  
   /* Styling for the tab content */
   .admin-extension-management .tab-content {
     display: none;
@@ -431,7 +432,11 @@ a{
     margin-top: 10px;
     background-color: #f9f9f9;
     box-sizing: border-box;
+    height: 59vh;
+    box-shadow: 0px 2px 2px black;
+    overflow-y: scroll;
   }
+  
   
   .admin-extension-management .tab-content.active {
     display: block;
@@ -446,7 +451,6 @@ a{
     background-color: #fff;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
-    overflow: hidden;
   }
   
   /* Table header */
@@ -1663,7 +1667,44 @@ a{
     box-shadow: 0px 2px 1px rgb(83, 76, 76);
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    flex-direction: column;
 }
+
+.orgs_account_extension .orgs-update .orgs-mission,
+.orgs_account_extension .orgs-update .orgs-vision,
+.orgs_account_extension .orgs-update .orgs-goal {
+    width: 900px;
+    text-transform: capitalize;
+    height: auto; /* Allows flexible height based on content */
+    background: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 5px;
+}
+
+/* Styling for textarea */
+.orgs-update .mission textarea,
+.orgs-update .vision textarea,
+.orgs-update .goal textarea {
+    width: 100%;
+    margin-top: 5px;
+    min-width: 100%; /* Ensures it doesn't shrink too much */
+    height: 12vh;
+    border: 1px solid var(--main-border);
+    border-radius: 5px;
+    font-size: 16px;
+    background: #fff;
+    outline: none;
+    resize: vertical; /* Allows users to adjust height */
+    box-shadow: 0px 2px 2px black;
+    transition: border 0.3s ease-in-out;
+}
+
+
+
+
+
 
 .orgs_account_extension .orgs-position .position-list{
     width: 100%;
@@ -2280,7 +2321,6 @@ a{
 .profile-details .profile_name .details{
     margin-left: 12px;
     font-size: 12px;
-    text-transform: capitalize;
 
 }
 .profile-details .profile_name button{
@@ -2300,6 +2340,7 @@ a{
     background-color: rgb(223, 223, 223);
     transform:  scale(1.04);
     outline: black;
+    text-transform: lowercase;
 }
 .profile-details .profile_name h2{
     font-size: 30px;
@@ -2367,18 +2408,20 @@ a{
 
 .admin_main .orgs_details_main .orgs_details  .orgs_header{
     height: 26vh;
-    border: var(--main-border);
     flex-direction: column;
     display: flex;
     align-items: center;
     width: 100%;
 }
 .admin_main .orgs_details_main .orgs_details  .orgs_header h2{
+    margin-top: 5px;
     height: 32px;
-    font-size: 25px;
+    font-size: 26px;
     font-size: bold;
     font-style: italic;
-    border-bottom: 2px solid gray;
+    text-align: center;
+    line-height:25px;
+    letter-spacing: 1px;
 
 
 }
@@ -2438,8 +2481,9 @@ a{
 
 .orgs_details_main .event-list .list .list-event{
     display: flex;
-    width: 96%;
+    width: 92%;
     align-items: center;
+    margin: 1px 4px 10px;
     padding: 2px 5px;
     border: var(--gray-border);
     box-shadow: 0 2px 1px rgb(34, 31, 31);
@@ -2447,7 +2491,6 @@ a{
     justify-content: space-between;
     border-radius: 10px;
     gap: 5px;
-    margin-bottom: 10px;
 }
 .orgs_details_main .event-list .list .list-event .date{
     border: var(main);
@@ -2472,4 +2515,202 @@ a{
     display: flex;
     align-items: center;
     margin-right: 5px;
+}
+
+
+.event-details-container {
+    width: 80%;
+    max-width: 1200px;
+    margin: 40px auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0px 5px 12px rgba(0, 0, 0, 0.15);
+    font-family: 'Arial', sans-serif;
+}
+
+.event-details-container h2 {
+    text-align: center;
+    color: #2c3e50;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: bold;
+}
+
+.event-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+}
+
+.event-form label {
+    font-weight: bold;
+    color: #34495e;
+    text-transform: capitalize;
+    width: 100%;
+}
+
+.event-form input,
+.event-form textarea {
+    width: 48%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+    background: #f9f9f9;
+    color: #333;
+}
+
+.event-form textarea {
+    height: 100px;
+    resize: none;
+    width: 100%;
+}
+
+.event-form input[readonly],
+.event-form textarea[readonly] {
+    background: #eaeaea;
+    cursor: not-allowed;
+}
+
+.event-form a {
+    display: inline-block;
+    padding: 10px;
+    margin-top: 8px;
+    background: #3498db;
+    color: white;
+    text-decoration: none;
+    text-align: center;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.event-form a:hover {
+    background: #2980b9;
+}
+
+.back-button {
+    display: block;
+    width: 120px;
+    margin: 20px auto;
+    text-align: center;
+    padding: 10px;
+    background: #e74c3c;
+    color: white;
+    font-weight: bold;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.back-button:hover {
+    background: #c0392b;
+}
+
+
+.orgs_main .event-details-container{
+    border: var(--main-border);
+    width: 98%;
+    display: flex;
+    justify-content: space-between;
+    overflow-y: scroll;
+    overflow-x: hidden;
+}
+
+
+.orgs_main .event-details-container {
+    border: var(--main-border);
+    width: 98%;
+    height: 84vh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+}
+
+.orgs_main .event-details-container .form-details-views {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.orgs_main .event-details-container .form-col {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.orgs_main .event-details-container .form-row {
+    display: flex;
+    flex-direction: column;
+    width: calc(50% - 10px);
+}
+
+.orgs_main .event-details-container .form-row label {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.orgs_main .event-details-container .form-row input,
+.orgs_main .event-details-container .form-row textarea {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    background: #fff;
+    resize: none;
+}
+.orgs_main .event-details-container  .form-row2 label {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 5px;
+    display: block;
+
+}
+.orgs_main .event-details-container  .form-row2 textarea {
+    width:  800px;
+    height: 8vh;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    background: #fff;
+    resize: none;
+}
+
+
+
+.orgs_main .event-details-container .form-row a {
+    display: inline-block;
+    margin-top: 5px;
+    color: #007bff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.orgs_main .event-details-container .form-row a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .orgs_main .event-details-container {
+        height: auto;
+        padding: 15px;
+    }
+    
+    .orgs_main .event-details-container .form-col {
+        flex-direction: column;
+    }
+
+    .orgs_main .event-details-container .form-row {
+        width: 100%;
+    }
 }
