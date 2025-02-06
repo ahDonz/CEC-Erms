@@ -9,12 +9,10 @@
             <a href="?page=admin">Home</a>
         </div>
 
-        <?php if (isset($_SESSION['role']) && $_SESSION['role'] !== 'admin'): ?>
             <div class="sidebar-li" onclick="location.href='?page=adminManagement'">
                 <i class="fas fa-calendar-alt"></i>
                 <a href="?page=adminManagement">Event-request</a>
             </div>
-        <?php endif; ?>
 
         <div class="sidebar-li" onclick="location.href='?page=orgsList'">
             <i class="fas fa-users"></i>

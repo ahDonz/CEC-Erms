@@ -38,10 +38,14 @@ if (isset($_GET['event_id'])) {
     $eventDetails = $orgDetails->fetchEventDetailsById($conn, $eventId);
 }
 
+// Fetch the organization name
+$organizationName = isset($eventDetails['organization_name']) ? $eventDetails['organization_name'] : '';
+
 // Initialize message variables
 $message = '';
 $messageType = '';
 
+// Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $event_id = $_POST['event_id'];
     $building_name = isset($_POST['building_name']) ? $_POST['building_name'] : '';
@@ -61,6 +65,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $stmt->execute();
                 $message = 'Event has been successfully approved!';
                 $messageType = 'success';
+
+                // Send a notification if the organization name matches a condition
+                if ($organizationName === 'Some Organization') {
+                    // Example: Send a notification (e.g., email or message)
+                    $notificationMessage = "Your event '{$eventDetails['event_name']}' has been approved.";
+                    // You can call a function to send this notification here (e.g., sendEmailNotification())
+                    sendNotification($organizationName, $notificationMessage);
+                }
+
                 header("Location: router.php?page=adminManagement");
                 exit();
             } else {
@@ -73,13 +86,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $messageType = 'error';
             }
         } elseif ($status === 'revise') {
-            // Update the event with the revision comment
+         
             $stmt = $conn->prepare("UPDATE event_request SET status = 'Revised', revision_comment = ? WHERE event_id = ?");
             $stmt->bindValue(1, $comment);
             $stmt->bindValue(2, $event_id);
             $stmt->execute();
             $message = 'Event status has been successfully revised with your comment.';
+            if ($organizationName === 'Some Organization') {
+                // Example: Send a notification (e.g., email or message)
+                $notificationMessage = "Your event '{$eventDetails['event_name']}' has been revised: {$comment}.";
+
+                // You can call a function to send this notification here (e.g., sendEmailNotification())
+                sendNotification($organizationName, $notificationMessage);
+            }
+
             $messageType = 'success';
+
+
+
+
+            
             header("Location: router.php?page=adminManagement");
             exit();
         }
@@ -88,39 +114,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $messageType = 'error';
     }
 }
+
+// Function to send notification (email or message)
+function sendNotification($organizationName, $notificationMessage) {
+    // Example: Email notification or other notification logic
+    echo "Sending notification to {$organizationName}: {$notificationMessage}";
+    // You can use a mail function or any other notification system you have in place
+}
 ?>
 
 
-<style>
- .form-Eventmanagement{
-    width: 90%;
-    height: 96vh;
-    border: 1px solid black;
-    padding: 5px;
- }/* General Alert Styles */
-.alert {
-    padding: 15px;
-    margin: 10px 0;
-    border-radius: 5px;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-/* Success Message */
-.success {
-    background-color: #4CAF50; /* Green */
-    color: white;
-    border: 1px solid #388E3C;
-}
-
-/* Error Message */
-.error {
-    background-color: #f44336; /* Red */
-    color: white;
-    border: 1px solid #d32f2f;
-}
-
-</style>
 
 <?php include './public/component/header.php'; ?>
 <div class="admin_container">

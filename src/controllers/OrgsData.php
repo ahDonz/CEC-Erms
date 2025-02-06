@@ -83,7 +83,7 @@ class orgsData {
     function fetchEventRequests($conn, $organization_name) {
         $sql = "SELECT 
                     er.event_id, er.event_name, er.start_date, er.end_date, 
-                    er.start_time, er.end_time, er.event_description, er.status ,
+                    er.start_time, er.end_time, er.event_description, er.status ,er.revision_comment,
                     el.building_name, el.room_number, el.specific_location, 
                     ef.safety_check, ef.additional_files, ef.agenda_file, 
                     eo.organization_name, eo.role  
@@ -250,17 +250,21 @@ class orgsDetails  {
         return $result['total_accounts'] ?? 0;
     }
     function fetchAllEvents($conn, $role = null) {
-        // SQL to fetch all events, with an optional filter based on role
+        // SQL to fetch all events, including orgs_user details
         $sql = "SELECT 
                     er.event_id, er.event_name, er.start_date, er.end_date, 
                     er.start_time, er.end_time, er.event_description, er.status,
                     el.building_name, el.room_number, el.specific_location, 
                     ef.safety_check, ef.additional_files, ef.agenda_file, 
-                    eo.organization_name, eo.role  
+                    eo.organization_name, eo.role,
+                    ou.organization_coordinator, ou.organization_email, 
+                    ou.img_org, ou.organization_details, ou.organization_mission, 
+                    ou.organization_vision, ou.organization_goal
                 FROM event_request er
                 LEFT JOIN event_location el ON er.event_id = el.event_id
                 LEFT JOIN event_files ef ON er.event_id = ef.event_id
-                LEFT JOIN event_organization eo ON er.event_id = eo.event_id";
+                LEFT JOIN event_organization eo ON er.event_id = eo.event_id
+                LEFT JOIN orgs_user ou ON eo.organization_name = ou.organization_name";  // Joining on organization_name
     
         if ($role) {
             $sql .= " WHERE eo.role = :role";
@@ -280,6 +284,7 @@ class orgsDetails  {
         
         return $stmt->fetchAll(PDO::FETCH_ASSOC);  // Fetch all events and return them
     }
+    
     
     function getAccountOrgDetails( $conn) {
         $sql = "
@@ -346,7 +351,7 @@ class orgsDetails  {
         // SQL to fetch event details by event_id
         $sql = "SELECT 
                     er.event_id, er.event_name, er.start_date, er.end_date, 
-                    er.start_time, er.end_time, er.event_description, er.status, er.expected_participants,
+                    er.start_time, er.end_time, er.event_description, er.status, er.expected_participants,er.revision_comment,
                     el.building_name, el.room_number, el.specific_location, 
                     ef.safety_check, ef.additional_files, ef.agenda_file, 
                     eo.organization_name, eo.role  

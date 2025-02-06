@@ -14,6 +14,8 @@ if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'admin' && $_SE
 $userRole = $_SESSION['role'];
 $orgDetails = new orgsDetails($conn);
 $getOrgs = $orgDetails->getAccountOrgDetails($conn);
+$totalEvents = $orgDetails->getTotalByStatus($conn);
+
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name'])) {
     $organization_name = $_POST['organization_name'];
@@ -152,8 +154,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name']))
                             }
                             ?>
                             <div class="status-request">    
-                            <h2>15</h2>
-                            <p>total request event</p>
+                            <h2><?php echo $totalEvents['all']; ?></h2>
+                            <p>total organization</p>
                             </div>
 
                         </div>

@@ -24,6 +24,8 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
 $orgsDetails = new orgsDetails($conn);
 $events = $orgsDetails->fetchEventRequests($conn);
+$allEventManagementsTab = $orgsDetails->fetchAllEvents($conn);
+
 
 
 ?>
@@ -51,70 +53,66 @@ $events = $orgsDetails->fetchEventRequests($conn);
             <div class="box3"></div>
           </div>
           <div class="upcoming-event">
-              <div class="orgs-request">
-                <div class="orgs-img">
-                  <img src="./public/asset/uploads/atalaya.jpg" alt="">
-                </div>
-                <div class="orgs-details">
-                        <div class="title-event">
-                            <div class="event">
-                            <h2>Photo Booth</h2>
-                            <p>orgs.</p>
-                            </div>
-                            <div class="details">
-                            <p > photo booth is to provide an engaging and interactive experience, allowing guests to capture fun, memorable moments. It enhances event entertainment, promotes creativity, and creates keepsakes while fostering social interaction.</p>
-                            </div>
+          <?php
+            if ($allEventManagementsTab) {
+                foreach ($allEventManagementsTab as $event) {
+                    if (strtolower($event['status']) !== 'approved') {
+                        continue; 
+                    }
+                    ?>
+                    <div class="orgs-request">
+                        <div class="orgs-img">
+                       <img src="<?php echo !empty($event['img_org']) ? './public/asset/uploads/' . htmlspecialchars($event['img_org']) : './public/asset/img/default.png'; ?>" alt="Organization Image">
                         </div>
-                        <div class="event-details">
-                           <p>start :<span>feb 8</span></p>
-                          <button>view more</button>
-                        </div>
-                </div>
-              </div>
-              <div class="orgs-request">
-                <div class="orgs-img">
-                  <img src="./public/asset/img/default.png" alt="">
-                </div>  
-                <div class="orgs-details">
-                        <div class="title-event">
-                            <div class="event">
-                            <h2>Photo Booth</h2>
-                            <p>orgs.</p>
+                        <div class="orgs-details">
+                            <div class="title-event">
+                                <div class="event">
+                                    <h2><?php echo htmlspecialchars($event['event_name']); ?></h2>
+                                    <p><?php echo htmlspecialchars($event['role']); ?></p>
+                                </div>
+                                <div class="details">
+                                    <p><?php echo htmlspecialchars($event['event_description']); ?></p>
+                                </div>
                             </div>
-                            <div class="details">
-                            <p > photo booth is to provide an engaging and interactive experience, allowing guests to capture fun, memorable moments. It enhances event entertainment, promotes creativity, and creates keepsakes while fostering social interaction.</p>
+                            <div class="event-details">
+                                <p>Start: <span><?php echo date('M j', strtotime($event['start_date'])); ?></span></p>
+                                <button onclick="location.href='router.php?page=EventManagement&event_id=<?php echo htmlspecialchars($event['event_id']); ?>'">View More</button>
                             </div>
                         </div>
-                        <div class="event-details">
-                           <p>start :<span>feb 8</span></p>
-                          <button>view more</button>
-                        </div>
-                </div>
-              </div>
+                    </div>
+                    <?php
+                }
+            } else {
+            }
+            ?>
+
               
-              
-            
           </div>
         </div>
         <div class="admin_mini">
         <?php if ($userRole !== 'admin'): ?>
                 <div class="mini-request">
                       <div class="request-header">
-                        <h2>request</h2>
+                        <h2>request <span>pending</span></h2>
                           <a href="router.php?page=adminManagement">see all</a>
                       </div>
                       <div class="mini-request-event">
-                          <?php foreach ($events as $event) { ?>
-                        <div class="request">
-                            <!-- Check if the organization image exists, otherwise use the default image -->
-                            <img src="<?php echo !empty($event['img_org']) ? './public/asset/uploads/' . htmlspecialchars($event['img_org']) : './public/asset/img/default.png'; ?>" alt="Organization Image">
-                            <h2><?php echo htmlspecialchars($event['event_name']); ?></h2>
+                            <?php 
+                            // Check if there are any events and loop through them
+                            foreach ($events as $event) { 
+                                if ($event['status'] === 'Pending') {  // Only show if status is "Pending"
+                            ?>
+                                <div class="request">
+                                    <!-- Check if the organization image exists, otherwise use the default image -->
+                                    <img src="<?php echo !empty($event['img_org']) ? './public/asset/uploads/' . htmlspecialchars($event['img_org']) : './public/asset/img/default.png'; ?>" alt="Organization Image">
+                                    <h2><?php echo htmlspecialchars($event['event_name']); ?></h2>
+                                </div>
+                            <?php 
+                                }
+                            } 
+                            ?>
                         </div>
-                          <?php } ?>
 
-                         
-                          
-                      </div>
                 </div>
             <?php endif; ?>
                     <div class="see-all">

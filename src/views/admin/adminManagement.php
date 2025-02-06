@@ -77,7 +77,7 @@ if (isset($_SESSION['message'])) {
           
       </div>
         <div class="extension-management">
-            <div class="search-bar-container">
+            <!-- <div class="search-bar-container">
                 <select class="status-filter">
                     <option value="all">All</option>
                     <option value="approved">Approved</option>
@@ -86,11 +86,12 @@ if (isset($_SESSION['message'])) {
                 </select>
                 <input type="text" class="search-bar" placeholder="Search...">
                 <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
-            </div>
+            </div> -->
 
             <div class="tab-navigation">
                 <button class="tab-button active" onclick="openTab(event, 'all')">All</button>
                 <button class="tab-button" onclick="openTab(event, 'organization')">Organization</button>
+                
                 <button class="tab-button" onclick="openTab(event, 'department')">Department</button>
             </div>
 
@@ -116,6 +117,9 @@ if (isset($_SESSION['message'])) {
                     if ($allEventManagementsTab) {
                         $id = 1; // Start ID from 1
                         foreach ($allEventManagementsTab as $event) {
+                            if (strtolower($event['status']) !== 'pending') {
+                                continue; // Skip events that are not "Pending"
+                            }
                             ?>
                             <tr>
                                 <td><?php echo $id++; ?></td> <!-- Incrementing ID -->
@@ -132,17 +136,15 @@ if (isset($_SESSION['message'])) {
                                     ?>
                                 </td>
                                 <td>
-                                        <?php echo htmlspecialchars($event['building_name']) . ' - ' . htmlspecialchars($event['room_number']); ?>
-                                    </td>
+                                    <?php echo htmlspecialchars($event['building_name']) . ' - ' . htmlspecialchars($event['room_number']); ?>
+                                </td>
                                 <td><?php echo htmlspecialchars($event['role']); ?></td>
                                 <td><?php echo htmlspecialchars($event['status']); ?></td>
                                 <td>
-                                <button class="view-btn" onclick="location.href='router.php?page=EventManagement&event_id=<?php echo htmlspecialchars($event['event_id']); ?>'">
-                                    View
-                                </button>
-
+                                    <button class="view-btn" onclick="location.href='router.php?page=EventManagement&event_id=<?php echo htmlspecialchars($event['event_id']); ?>'">
+                                        View
+                                    </button>
                                 </td>
-
                             </tr>
                             <?php
                         }
@@ -151,6 +153,7 @@ if (isset($_SESSION['message'])) {
                     }
                     ?>
                 </tbody>
+
             </table>
 
             </div>
@@ -180,6 +183,9 @@ if (isset($_SESSION['message'])) {
                         $id = 1; // Start ID from 1
 
                         foreach ($orgsEventTabs as $event) {
+                            if (strtolower($event['status']) !== 'pending') {
+                                continue; // Skip events that are not "Pending"
+                            }
                             ?>
                           <tr>
                                 <td><?php echo $id++; ?></td> <!-- Incrementing ID -->
@@ -197,7 +203,13 @@ if (isset($_SESSION['message'])) {
                                 </td>
                                 <td><?php echo htmlspecialchars($event['building_name']) . ' - ' . htmlspecialchars($event['room_number']); ?></td>
                                 <td><?php echo htmlspecialchars($event['status']); ?></td>
-                                <td><button class="view-btn">View</button></td> <!-- View button -->
+                                <td>
+                                <button class="view-btn" onclick="location.href='router.php?page=EventManagement&event_id=<?php echo htmlspecialchars($event['event_id']); ?>'">
+                                    View
+                                </button>
+
+                                </td>
+
                             </tr>
                             <?php
                         }
@@ -251,7 +263,13 @@ if (isset($_SESSION['message'])) {
                                 </td>
                                 <td><?php echo htmlspecialchars($event['building_name']) . ' - ' . htmlspecialchars($event['room_number']); ?></td>
                                 <td><?php echo htmlspecialchars($event['status']); ?></td>
-                                <td><button class="view-btn">View</button></td> <!-- View button -->
+                                <td>
+                                <button class="view-btn" onclick="location.href='router.php?page=EventManagement&event_id=<?php echo htmlspecialchars($event['event_id']); ?>'">
+                                    View
+                                </button>
+
+                                </td>
+
                             </tr>
                             <?php
                         }

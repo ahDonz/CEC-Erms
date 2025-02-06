@@ -12,14 +12,32 @@ if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SES
 $organization_name = $_SESSION['organization_name'];
 
 $orgsData = new orgsData($conn, $organization_name);
-$data = $orgsData->getOrganizationAndMembers($conn);
+$orgsDetails = new orgsDetails($conn);
+
+$data = $orgsData->getOrganizationAndMembers();
 
 $organization = $data['organization'];
 $members = $data['members'];
 
-include './public/component/header.php';
+include './public/component/header.php'; // Assuming header has the navigation bar and bell icon
 
 $events = $orgsData->fetchEventRequests($conn, $organization_name);
+
+// Initialize notification message and count
+$notificationMessage = '';
+$notificationCount = 0;
+
+// Check if any event is approved, revised, or requires attention
+foreach ($events as $event) {
+    if ($event['status'] === 'Approved') {
+        $notificationMessage = "The event '{$event['event_name']}' has been approved!";
+        $notificationCount++; // Increase count for each event
+    } elseif ($event['status'] === 'Revised') {
+        $notificationMessage = "The event '{$event['event_name']}' has been revised. Comment: {$event['revision_comment']}";
+        $notificationCount++; // Increase count for each revised event
+    }
+}
+
 ?>
 
 
@@ -58,9 +76,18 @@ $events = $orgsData->fetchEventRequests($conn, $organization_name);
         </div>
 
         <div class="orgs-content">
-            <div class="orgs-header">
+        <div class="orgs-header">
                 <p>Calendar</p>
-                <i class="fas fa-bell"></i>
+                <i class="fas fa-bell" id="bell-icon"></i>
+                <span id="notification-count" class="notification-count" style="display: <?php echo $notificationCount > 0 ? 'inline' : 'none'; ?>">
+                    <?php echo $notificationCount; ?>
+                </span>
+            </div>
+
+            <!-- The notification box with a close button -->
+            <div id="notification-box" class="notification-box" style="display: <?php echo $notificationMessage ? 'block' : 'none'; ?>">
+                <p><?php echo htmlspecialchars($notificationMessage); ?></p>
+                <button id="close-btn">Close</button>
             </div>
             <div class="orgs-calendar">
                 <?php include './public/includes/calendar.php'; ?>
@@ -93,3 +120,50 @@ $events = $orgsData->fetchEventRequests($conn, $organization_name);
 // Close the database connection
 $conn = null;
 ?>
+<script>// Select elements const bellIcon = document.getElementById('bell-icon');
+const bellIcon = document.getElementById('bell-icon');
+    const notificationBox = document.getElementById('notification-box');
+    const closeBtn = document.getElementById('close-btn');
+    const notificationCount = document.getElementById('notification-count');
+
+    // Function to toggle the notification box
+    function toggleNotification() {
+        if (notificationBox.style.display === 'block') {
+            // If notification box is open, hide it
+            notificationBox.style.opacity = 0;
+            notificationBox.style.transform = 'translateY(-20px)';
+            setTimeout(() => {
+                notificationBox.style.display = 'none';
+            }, 300); // Wait for the animation to finish
+
+            // Reset notification count to zero after opening
+            notificationCount.style.display = 'none';
+            notificationCount.textContent = '0';
+        } else {
+            // If notification box is closed, show it
+            notificationBox.style.display = 'block';
+            setTimeout(() => {
+                notificationBox.style.opacity = 1;
+                notificationBox.style.transform = 'translateY(0)';
+            }, 10); // Tiny delay to trigger animation
+        }
+    }
+
+    // Open/Close the notification when the bell icon is clicked
+    bellIcon.addEventListener('click', toggleNotification);
+
+    // Close the notification when the close button is clicked
+    closeBtn.addEventListener('click', function() {
+        notificationBox.style.opacity = 0;
+        notificationBox.style.transform = 'translateY(-20px)';
+        setTimeout(() => {
+            notificationBox.style.display = 'none';
+        }, 300); // Wait for the animation to finish
+
+        // Reset notification count to zero after opening
+        notificationCount.style.display = 'none';
+        notificationCount.textContent = '0';
+    });
+
+
+</script>
