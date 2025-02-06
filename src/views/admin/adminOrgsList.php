@@ -81,9 +81,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name']))
 
                         <div class="unique-tab-container">
                             <button class="unique-tab-btn active" data-tab="members-tab">Members</button> <!-- New Tab -->
-                            <?php if ($userRole !== 'orgs' && $userRole !== 'admin'): ?>
+                            <!-- <?php if ($userRole !== 'orgs' && $userRole !== 'admin'): ?>
                                 <button class="unique-tab-btn " data-tab="history-tab" id="history-tab-btn">History</button>
-                            <?php endif; ?>
+                            <?php endif; ?> -->
                         </div>
 
                         <div class="unique-tab-content">

@@ -1,0 +1,244 @@
+<?php
+include './src/path/database.php';
+include './src/controllers/OrgsData.php';
+session_start();
+
+// Check if the user is logged in and has the correct role
+if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'admin' && $_SESSION['role'] !== 'super')) {
+    header("Location: router.php?page=login");
+    exit();
+}
+
+$orgDetails = new orgsDetails($conn);
+
+// Function to check for scheduling conflicts including room number
+function hasConflict($conn, $building_name, $room_number, $date_start, $time_start, $time_end) {
+    try {
+        // Modified query to consider both event_location and room_number
+        $stmt = $conn->prepare("SELECT er.event_id, er.event_name, er.start_time, er.end_time
+                                FROM event_request er
+                                LEFT JOIN event_location el ON er.event_id = el.event_id
+                                WHERE er.status = 'Approved' 
+                                  AND el.building_name = ? 
+                                  AND el.room_number = ? 
+                                  AND er.start_date = ?");
+        $stmt->bindValue(1, $building_name);
+        $stmt->bindValue(2, $room_number);
+        $stmt->bindValue(3, $date_start);
+        $stmt->execute();
+        
+        return $stmt->fetchAll(PDO::FETCH_ASSOC); // Return all conflicting events
+    } catch (Exception $e) {
+        die('Error checking conflicts: ' . $e->getMessage());
+    }
+}
+
+// If event_id is set, fetch event details
+$eventDetails = [];
+if (isset($_GET['event_id'])) {
+    $eventId = $_GET['event_id'];
+    $eventDetails = $orgDetails->fetchEventDetailsById($conn, $eventId);
+}
+
+// Initialize message variables
+$message = '';
+$messageType = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    $event_id = $_POST['event_id'];
+    $building_name = isset($_POST['building_name']) ? $_POST['building_name'] : '';
+    $room_number = isset($_POST['room_number']) ? $_POST['room_number'] : '';
+    $date_start = isset($_POST['date_start']) ? $_POST['date_start'] : '';
+    $time_start = isset($_POST['time_start']) ? $_POST['time_start'] : '';
+    $time_end = isset($_POST['end_time']) ? $_POST['end_time'] : '';
+    $status = isset($_POST['action']) ? $_POST['action'] : ''; // Get action (approve/revise)
+
+    try {
+        // Handle status changes
+        if ($status === 'approve') {
+            // Check if there are any conflicts before approving
+            $conflicting_events = hasConflict($conn, $building_name, $room_number, $date_start, $time_start, $time_end);
+            if (empty($conflicting_events)) {
+                // Update the event status to "Approved"
+                $stmt = $conn->prepare("UPDATE event_request SET status = 'Approved' WHERE event_id = ?");
+                $stmt->bindValue(1, $event_id);
+                $stmt->execute();
+                $message = 'Event has been successfully approved!';
+                $messageType = 'success'; // Set message type for success
+                header("Location: router.php?page=adminManagement");
+                exit();
+            } else {
+                // Handle the conflict scenario
+                $conflictMessage = 'Scheduling conflict detected with the following events: ';
+                foreach ($conflicting_events as $conflict) {
+                    $conflictMessage .= 'Event ID: ' . htmlspecialchars($conflict['event_id']) . ' (Event Name: ' . htmlspecialchars($conflict['event_name']) . '), ';
+                }
+                $conflictMessage = rtrim($conflictMessage, ', '); // Remove trailing comma
+                $message = $conflictMessage;
+                $messageType = 'error'; // Set message type for error
+            }
+        } elseif ($status === 'revise') {
+            // If the admin decides to revise the event status
+            $stmt = $conn->prepare("UPDATE event_request SET status = 'Revised' WHERE event_id = ?");
+            $stmt->bindValue(1, $event_id);
+            $stmt->execute();
+            $message = 'Event status has been successfully revised.';
+            $messageType = 'success'; // Set message type for success
+            header("Location: router.php?page=adminManagement");
+            exit();
+        }
+    } catch (Exception $e) {
+        // Handle any errors that occur during the update process
+        $message = 'Error updating event status: ' . $e->getMessage();
+        $messageType = 'error'; // Set message type for error
+    }
+}
+?>
+
+
+
+
+<style>
+ .form-Eventmanagement{
+    width: 90%;
+    height: 96vh;
+    border: 1px solid black;
+    padding: 5px;
+ }/* General Alert Styles */
+.alert {
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Success Message */
+.success {
+    background-color: #4CAF50; /* Green */
+    color: white;
+    border: 1px solid #388E3C;
+}
+
+/* Error Message */
+.error {
+    background-color: #f44336; /* Red */
+    color: white;
+    border: 1px solid #d32f2f;
+}
+
+</style>
+
+<?php include './public/component/header.php'; ?>
+<div class="admin_container">
+   <?php include './public/includes/sideBar-Admin.php'; ?>
+  <div class="admin_main">
+      <div class="form-Eventmanagement">
+      
+        <section>
+            <h2>I. Event Details:</h2>
+            <div class="form-col">
+                <label for="event_name">A. Event Name:</label>
+                <input type="text" id="event_name" name="event_name" value="<?php echo htmlspecialchars($eventDetails['event_name']); ?>" required>
+            </div>
+            <div class="form-col">
+                <label for="organization_name">B. Organization Name:</label>
+                <input type="text" id="organization_name" name="organization_name" value="<?php echo htmlspecialchars($eventDetails['organization_name']); ?>" required>
+            </div>
+
+            <div class="form-col">
+                <label for="proposed_date_time">C. Proposed Date and Time:</label>
+                <div class="form-row">
+                    <div class="form-col">
+                        <label for="start_date">Start Date:</label>
+                        <input type="date" id="start_date" name="start_date" value="<?php echo htmlspecialchars($eventDetails['start_date']); ?>" required>
+                    </div>
+                    <div class="form-col">
+                        <label for="end_date">End Date:</label>
+                        <input type="date" id="end_date" name="end_date" value="<?php echo htmlspecialchars($eventDetails['end_date']); ?>" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-col">
+                        <label for="start_time">Start Time:</label>
+                        <input type="time" id="start_time" name="start_time" value="<?php echo htmlspecialchars($eventDetails['start_time']); ?>" required>
+                    </div>
+
+                    <div class="form-col">
+                        <label for="end_time">End Time:</label>
+                        <input type="time" id="end_time" name="end_time" value="<?php echo htmlspecialchars($eventDetails['end_time']); ?>" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <label for="building">D. Select Building:</label>
+                    <input type="text" id="building" name="building" value="<?php echo htmlspecialchars($eventDetails['building_name']); ?>" required>
+                </div>
+
+                <div class="form-col">
+                    <label for="room">E. Select Room:</label>
+                    <input type="text" id="room" name="room" value="<?php echo htmlspecialchars($eventDetails['room_number']); ?>" required>
+                </div>
+            </div>
+
+            <div class="form-col">
+                <label for="specific_location">F. Specific Location (optional):</label>
+                <input type="text" id="specific_location" name="specific_location" value="<?php echo htmlspecialchars($eventDetails['specific_location']); ?>">
+            </div>
+
+            <div class="form-col">
+                <label for="event_description">G. Event Description:</label>
+                <textarea id="event_description" name="event_description" rows="4" required><?php echo htmlspecialchars($eventDetails['event_description']); ?></textarea>
+            </div>
+
+            <div class="form-col">
+                <label for="expected_participants">H. Expected Participants:</label>
+                <input type="text" id="expected_participants" name="expected_participants" value="<?php echo htmlspecialchars($eventDetails['expected_participants']); ?>" required>
+            </div>
+        </section>
+
+        <!-- Event Program Section -->
+        <section>
+            <h2>II. Event Program and Activities:</h2>
+            <div class="form-col">
+                <label for="agenda_file">A. Agenda File (Optional):</label>
+                <input type="file" id="agenda_file" name="agenda_file">
+            </div>
+        </section>
+
+        <!-- Safety and Security Section -->
+        <section>
+            <h2>III. Safety and Security:</h2>
+            <div class="form-col">
+                <label>Check the applicable safety measures:</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="cec_task_force" name="safety_check[]" value="CEC Task Force" <?php echo in_array('CEC Task Force', explode(',', $eventDetails['safety_check'])) ? 'checked' : ''; ?>>
+                    <label for="cec_task_force">CEC Task Force</label>
+                    
+                    <input type="checkbox" id="ambulance" name="safety_check[]" value="AMBULANCE" <?php echo in_array('AMBULANCE', explode(',', $eventDetails['safety_check'])) ? 'checked' : ''; ?>>
+                    <label for="ambulance">AMBULANCE</label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Additional Comments Section -->
+        <section>
+            <h2>IV. Additional Comments or Attachments:</h2>
+            <div class="form-col">
+                <label for="additional-files">Attach additional files:</label>
+                <input type="file" id="additional-files" name="additional-files">
+            </div>
+        </section>
+
+        <!-- Approve and Revise Buttons -->
+        <form method="POST">
+            <input type="hidden" name="event_id" value="<?php echo htmlspecialchars($eventId); ?>">
+            <button type="submit" name="action" value="approve">Approve</button>
+            <button type="submit" name="action" value="revise">Revise</button>
+        </form>
+    </div>
+  </div>
+</div>

@@ -8,6 +8,7 @@ $pages = [
     'orgsList' => ['file' => 'src/views/admin/adminOrgsList.php', 'title' => 'Admin Orgs List'],
     'adminManagement' => ['file' => 'src/views/admin/adminManagement.php', 'title' => 'Admin Management'],
     'orgsDetails' => ['file' => 'src/views/admin/adminOrgsDetails.php', 'title' => 'Admin Orgs Details'],
+    'EventManagement' => ['file' => 'src/views/admin/adminViewDetails.php', 'title' => 'Admin Orgs Details'],
     // organization -routers
     'organization' => ['file' => 'src/views/orgs/organization.php', 'title' => 'Organization Page'],
     'requestEvent' => ['file' => 'src/views/orgs/orgs-requestEvent.php', 'title' => 'requestEvent Page'],

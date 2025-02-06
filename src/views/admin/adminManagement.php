@@ -15,7 +15,24 @@ $totalEvents = $orgDetails->getTotalByStatus($conn);
 $totalAccounts = $orgDetails->getTotalAccounts($conn);
 $allEventManagementsTab = $orgDetails->fetchAllEvents($conn);
 ?>
+<?php
 
+if (isset($_SESSION['message'])) {
+    $message = $_SESSION['message'];
+    $messageType = $_SESSION['message_type'];
+
+    unset($_SESSION['message']);
+    unset($_SESSION['message_type']);
+}
+?>
+
+<?php if (isset($message)): ?>
+    <div class="alert <?php echo $messageType; ?>">
+        <?php echo $message; ?>
+    </div>
+<?php endif; ?>
+
+ 
 <div class="admin_container">
   <?php include './public/includes/sideBar-Admin.php'; ?>
   <div class="admin_main">
@@ -59,7 +76,6 @@ $allEventManagementsTab = $orgDetails->fetchAllEvents($conn);
         
           
       </div>
-     
         <div class="extension-management">
             <div class="search-bar-container">
                 <select class="status-filter">
@@ -82,38 +98,61 @@ $allEventManagementsTab = $orgDetails->fetchAllEvents($conn);
             <div id="all" class="tab-content active">
                 <h3>All events</h3>
                 <table class="event-table">
-                    <thead>
-                        <tr>
-                            <th>Event Name</th>
-                            <th>Organization Name</th>
-                            <th>Time</th>
-                            <th>Location</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Event Name</th>
+                        <th>Organization Name</th>
+                        <th>Time</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php
+                    if ($allEventManagementsTab) {
+                        $id = 1; // Start ID from 1
+                        foreach ($allEventManagementsTab as $event) {
+                            ?>
+                            <tr>
+                                <td><?php echo $id++; ?></td> <!-- Incrementing ID -->
+                                <td><?php echo htmlspecialchars($event['event_name']); ?></td>
+                                <td><?php echo htmlspecialchars($event['organization_name']); ?></td>
+                                <td>
+                                    <?php 
+                                        echo date('g:ia', strtotime($event['start_time'])) . ' to ' . date('g:ia', strtotime($event['end_time'])); 
+                                    ?>
+                                </td>
+                                <td>
+                                    <?php 
+                                        echo date('M j, Y', strtotime($event['start_date'])) . '<br>  ' . date('M j, Y', strtotime($event['end_date'])); 
+                                    ?>
+                                </td>
+                                <td>
+                                        <?php echo htmlspecialchars($event['building_name']) . ' - ' . htmlspecialchars($event['room_number']); ?>
+                                    </td>
+                                <td><?php echo htmlspecialchars($event['role']); ?></td>
+                                <td><?php echo htmlspecialchars($event['status']); ?></td>
+                                <td>
+                                <button class="view-btn" onclick="location.href='router.php?page=EventManagement&event_id=<?php echo htmlspecialchars($event['event_id']); ?>'">
+                                    View
+                                </button>
 
-                        if ($allEventManagementsTab) {
-                            foreach ($allEventManagementsTab as $event) {
-                                ?>
-                                <tr>
-                                    <td><?php echo htmlspecialchars($event['event_name']); ?></td>
-                                    <td><?php echo htmlspecialchars($event['organization_name']); ?></td>
-                                    <td><?php echo htmlspecialchars($event['start_time']) . ' - ' . htmlspecialchars($event['end_time']); ?></td>
-                                    <td><?php echo htmlspecialchars($event['specific_location']); ?></td>
-                                    <td><?php echo htmlspecialchars($event['status']); ?></td>
-                                    <td><button class="view-btn">View</button></td> <!-- View button -->
-                                </tr>
-                                <?php
-                            }
-                        } else {
-                            echo "<tr><td colspan='6'>No events found.</td></tr>";
+                                </td>
+
+                            </tr>
+                            <?php
                         }
-                        ?>
-                    </tbody>
-                </table>
+                    } else {
+                        echo "<tr><td colspan='8'>No events found.</td></tr>";
+                    }
+                    ?>
+                </tbody>
+            </table>
+
             </div>
 
             <!-- Tab Content for Organization -->
@@ -122,9 +161,11 @@ $allEventManagementsTab = $orgDetails->fetchAllEvents($conn);
                 <table class="event-table">
                 <thead>
                     <tr>
+                        <th>ID</th>
                         <th>Event Name</th>
                         <th>Organization Name</th>
                         <th>Time</th>
+                        <th>Date</th>
                         <th>Location</th>
                         <th>Status</th>
                         <th>Action</th>
@@ -136,13 +177,25 @@ $allEventManagementsTab = $orgDetails->fetchAllEvents($conn);
                         $orgsEventTabs = $orgDetails->fetchAllEvents($conn , $roles);
                 
                     if ($orgsEventTabs) {
+                        $id = 1; // Start ID from 1
+
                         foreach ($orgsEventTabs as $event) {
                             ?>
-                            <tr>
+                          <tr>
+                                <td><?php echo $id++; ?></td> <!-- Incrementing ID -->
                                 <td><?php echo htmlspecialchars($event['event_name']); ?></td>
                                 <td><?php echo htmlspecialchars($event['organization_name']); ?></td>
-                                <td><?php echo htmlspecialchars($event['start_time']) . ' - ' . htmlspecialchars($event['end_time']); ?></td>
-                                <td><?php echo htmlspecialchars($event['specific_location']); ?></td>
+                                <td>
+                                    <?php 
+                                        echo date('g:ia', strtotime($event['start_time'])) . ' to ' . date('g:ia', strtotime($event['end_time'])); 
+                                    ?>
+                                </td>
+                                <td>
+                                    <?php 
+                                        echo date('M j, Y', strtotime($event['start_date'])) . '<br>  ' . date('M j, Y', strtotime($event['end_date'])); 
+                                    ?>
+                                </td>
+                                <td><?php echo htmlspecialchars($event['building_name']) . ' - ' . htmlspecialchars($event['room_number']); ?></td>
                                 <td><?php echo htmlspecialchars($event['status']); ?></td>
                                 <td><button class="view-btn">View</button></td> <!-- View button -->
                             </tr>
@@ -162,9 +215,11 @@ $allEventManagementsTab = $orgDetails->fetchAllEvents($conn);
                 <table class="event-table">
                 <thead>
                     <tr>
+                        <th>ID</th>
                         <th>Event Name</th>
                         <th>Organization Name</th>
                         <th>Time</th>
+                        <th>Date</th>
                         <th>Location</th>
                         <th>Status</th>
                         <th>Action</th>
@@ -173,16 +228,28 @@ $allEventManagementsTab = $orgDetails->fetchAllEvents($conn);
                 <tbody>
                     <?php
                         $roles = 'dept';
-                        $deptEventTabs = $orgDetails->fetchAllEvents($conn , $roles);
+                        $orgsEventTabs = $orgDetails->fetchAllEvents($conn , $roles);
                 
-                    if ($deptEventTabs) {
-                        foreach ($deptEventTabs as $event) {
+                    if ($orgsEventTabs) {
+                        $id = 1; // Start ID from 1
+
+                        foreach ($orgsEventTabs as $event) {
                             ?>
-                            <tr>
+                          <tr>
+                                <td><?php echo $id++; ?></td> <!-- Incrementing ID -->
                                 <td><?php echo htmlspecialchars($event['event_name']); ?></td>
                                 <td><?php echo htmlspecialchars($event['organization_name']); ?></td>
-                                <td><?php echo htmlspecialchars($event['start_time']) . ' - ' . htmlspecialchars($event['end_time']); ?></td>
-                                <td><?php echo htmlspecialchars($event['specific_location']); ?></td>
+                                <td>
+                                    <?php 
+                                        echo date('g:ia', strtotime($event['start_time'])) . ' to ' . date('g:ia', strtotime($event['end_time'])); 
+                                    ?>
+                                </td>
+                                <td>
+                                    <?php 
+                                        echo date('M j, Y', strtotime($event['start_date'])) . '<br>  ' . date('M j, Y', strtotime($event['end_date'])); 
+                                    ?>
+                                </td>
+                                <td><?php echo htmlspecialchars($event['building_name']) . ' - ' . htmlspecialchars($event['room_number']); ?></td>
                                 <td><?php echo htmlspecialchars($event['status']); ?></td>
                                 <td><button class="view-btn">View</button></td> <!-- View button -->
                             </tr>
