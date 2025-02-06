@@ -36,7 +36,6 @@ $events = $orgsDetails->fetchEventRequests($conn);
       <div class="admin_dashboard">
         <p>dashboard</p>
         <div class="notify">
-          <i class="fas fa-bell"></i>
         </div>
       </div>
       

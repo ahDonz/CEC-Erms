@@ -14,7 +14,6 @@ $orgDetails = new orgsDetails($conn);
 // Function to check for scheduling conflicts including room number
 function hasConflict($conn, $building_name, $room_number, $date_start, $time_start, $time_end) {
     try {
-        // Modified query to consider both event_location and room_number
         $stmt = $conn->prepare("SELECT er.event_id, er.event_name, er.start_time, er.end_time
                                 FROM event_request er
                                 LEFT JOIN event_location el ON er.event_id = el.event_id
@@ -27,13 +26,12 @@ function hasConflict($conn, $building_name, $room_number, $date_start, $time_sta
         $stmt->bindValue(3, $date_start);
         $stmt->execute();
         
-        return $stmt->fetchAll(PDO::FETCH_ASSOC); // Return all conflicting events
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $e) {
         die('Error checking conflicts: ' . $e->getMessage());
     }
 }
 
-// If event_id is set, fetch event details
 $eventDetails = [];
 if (isset($_GET['event_id'])) {
     $eventId = $_GET['event_id'];
@@ -51,51 +49,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $date_start = isset($_POST['date_start']) ? $_POST['date_start'] : '';
     $time_start = isset($_POST['time_start']) ? $_POST['time_start'] : '';
     $time_end = isset($_POST['end_time']) ? $_POST['end_time'] : '';
-    $status = isset($_POST['action']) ? $_POST['action'] : ''; // Get action (approve/revise)
+    $status = $_POST['action'];
+    $comment = isset($_POST['comment']) ? $_POST['comment'] : ''; // Capture the comment
 
     try {
-        // Handle status changes
         if ($status === 'approve') {
-            // Check if there are any conflicts before approving
             $conflicting_events = hasConflict($conn, $building_name, $room_number, $date_start, $time_start, $time_end);
             if (empty($conflicting_events)) {
-                // Update the event status to "Approved"
                 $stmt = $conn->prepare("UPDATE event_request SET status = 'Approved' WHERE event_id = ?");
                 $stmt->bindValue(1, $event_id);
                 $stmt->execute();
                 $message = 'Event has been successfully approved!';
-                $messageType = 'success'; // Set message type for success
+                $messageType = 'success';
                 header("Location: router.php?page=adminManagement");
                 exit();
             } else {
-                // Handle the conflict scenario
                 $conflictMessage = 'Scheduling conflict detected with the following events: ';
                 foreach ($conflicting_events as $conflict) {
                     $conflictMessage .= 'Event ID: ' . htmlspecialchars($conflict['event_id']) . ' (Event Name: ' . htmlspecialchars($conflict['event_name']) . '), ';
                 }
-                $conflictMessage = rtrim($conflictMessage, ', '); // Remove trailing comma
+                $conflictMessage = rtrim($conflictMessage, ', ');
                 $message = $conflictMessage;
-                $messageType = 'error'; // Set message type for error
+                $messageType = 'error';
             }
         } elseif ($status === 'revise') {
-            // If the admin decides to revise the event status
-            $stmt = $conn->prepare("UPDATE event_request SET status = 'Revised' WHERE event_id = ?");
-            $stmt->bindValue(1, $event_id);
+            // Update the event with the revision comment
+            $stmt = $conn->prepare("UPDATE event_request SET status = 'Revised', revision_comment = ? WHERE event_id = ?");
+            $stmt->bindValue(1, $comment);
+            $stmt->bindValue(2, $event_id);
             $stmt->execute();
-            $message = 'Event status has been successfully revised.';
-            $messageType = 'success'; // Set message type for success
+            $message = 'Event status has been successfully revised with your comment.';
+            $messageType = 'success';
             header("Location: router.php?page=adminManagement");
             exit();
         }
     } catch (Exception $e) {
-        // Handle any errors that occur during the update process
         $message = 'Error updating event status: ' . $e->getMessage();
-        $messageType = 'error'; // Set message type for error
+        $messageType = 'error';
     }
 }
 ?>
-
-
 
 
 <style>
@@ -224,7 +217,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             </div>
         </section>
 
-        <!-- Additional Comments Section -->
         <section>
             <h2>IV. Additional Comments or Attachments:</h2>
             <div class="form-col">
@@ -233,12 +225,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             </div>
         </section>
 
-        <!-- Approve and Revise Buttons -->
         <form method="POST">
             <input type="hidden" name="event_id" value="<?php echo htmlspecialchars($eventId); ?>">
             <button type="submit" name="action" value="approve">Approve</button>
-            <button type="submit" name="action" value="revise">Revise</button>
+            <button type="button" onclick="openModal()">Revise</button>
+
+            <div id="commentModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal()">&times;</span>
+                    <h2>Leave a Comment</h2>
+                    <textarea id="commentText" placeholder="Enter your comment..."></textarea>
+                    <button type="submit" name="action" value="revise">Revise</button>
+                </div>
+            </div>
+
+            <input type="hidden" name="comment" id="commentInput">
         </form>
+
     </div>
   </div>
 </div>
+<script>
+    function openModal() {
+        document.getElementById('commentModal').style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById('commentModal').style.display = "none";
+    }
+
+    document.querySelector('form').onsubmit = function() {
+        var commentText = document.getElementById('commentText').value;
+        document.getElementById('commentInput').value = commentText;
+    };
+</script>
