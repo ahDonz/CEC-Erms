@@ -55,7 +55,7 @@ a{
 }
 .login-design .login-box2{
     width: 750px;
-    height: 550px;
+    height: 650px;
     left: -260px;
     top: 10px;
     transform: rotate(59deg);
@@ -1377,7 +1377,6 @@ a{
     right: 20px; /* Adjust the distance from the right edge */
     width: 250px;
     padding: 15px;
-    height: 200px;
     background-color: #fff;
     border: 1px solid #ccc;
     border-radius: 8px;
