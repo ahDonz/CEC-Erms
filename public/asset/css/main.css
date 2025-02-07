@@ -1338,7 +1338,31 @@ a{
 }
 
 
+.error {
+    color: #fff;
+    background-color: #d9534f; /* Red */
+    padding: 10px;
+    border-radius: 5px;
+    margin: 10px 0;
+    text-align: center;
+    font-weight: bold;
+    position: absolute;
+    top: 15px;
+    left: 34%;
+}
 
+.success {
+    color: #fff;
+    background-color: #5cb85c; /* Green */
+    padding: 10px;
+    border-radius: 5px;
+    margin: 10px 0;
+    text-align: center;
+    font-weight: bold;
+    position: absolute;
+    top: 15px;
+    left: 34%;
+}
 
 
 #notification-box.show {
@@ -1353,6 +1377,7 @@ a{
     right: 20px; /* Adjust the distance from the right edge */
     width: 250px;
     padding: 15px;
+    height: 200px;
     background-color: #fff;
     border: 1px solid #ccc;
     border-radius: 8px;
@@ -1431,6 +1456,7 @@ a{
     width:98%;
     height: 40vh;
     padding: 5px;
+    font-size: 20px;
     overflow-y: scroll;
     overflow-x: hidden;
     scrollbar-width: thin;
@@ -1463,6 +1489,8 @@ a{
     height: 65px;
     margin-top: 9px;    
     text-transform: capitalize;
+    padding-left: 20px;
+    justify-content: space-between;
  } 
 
 

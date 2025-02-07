@@ -25,15 +25,27 @@ class Process {
 
     public function addMember($name, $position, $courseYear, $email, $phoneNumber, $address, $organizationName, $imagePath) {
         $orgsId = $this->getOrgIdByName($organizationName);
-        
+    
         // Ensure the organization exists
         if ($orgsId === null) {
             return "Error: Organization does not exist.";
         }
     
+        // Check if the email or name already exists
+        $checkQuery = "SELECT COUNT(*) FROM orgs_member WHERE email = :email OR name = :name";
+        $checkStmt = $this->conn->prepare($checkQuery);
+        $checkStmt->bindParam(':email', $email);
+        $checkStmt->bindParam(':name', $name);
+        $checkStmt->execute();
+        $count = $checkStmt->fetchColumn();
+    
+        if ($count > 0) {
+            return "Error: Email or name already exists.";
+        }
+    
         // Proceed with adding the member
         $query = "INSERT INTO orgs_member (name, position, course_year, email, phone_number, address, image, orgs_id) 
-                VALUES (:name, :position, :course_year, :email, :phone_number, :address, :image, :orgs_id)";
+                  VALUES (:name, :position, :course_year, :email, :phone_number, :address, :image, :orgs_id)";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':name', $name);
         $stmt->bindParam(':position', $position);
@@ -83,9 +95,9 @@ function updateOrganizationDetails($conn, $organization_name, $organization_miss
         $stmt->bindParam(':organization_name', $organization_name, PDO::PARAM_STR);
         
         if ($stmt->execute()) {
-            $_SESSION['success_message'] = "Organization details updated successfully!";
+            $success_message = "Organization details updated successfully!";
         } else {
-            $_SESSION['error_message'] = "Update failed. Please try again.";
+            $error_message   = "Update failed. Please try again.";
         }
     } catch (PDOException $e) {
         $_SESSION['error_message'] = "Database error: " . $e->getMessage();

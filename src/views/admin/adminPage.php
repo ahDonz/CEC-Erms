@@ -120,7 +120,8 @@ $allEventManagementsTab = $orgsDetails->fetchAllEvents($conn);
                         <a href="router.php?page=orgsList">See All</a>
                     </div>
                     <div class="mini-orgs">
-                        <?php foreach ($organizations as $org): ?>
+                    <?php foreach ($organizations as $org): ?>
+                        <?php if ($userRole === 'super' || ($userRole === 'admin' && $org['role'] === 'orgs')): ?>
                             <div class="orgs">
                                 <div class="orgs-header">
                                     <!-- Display the role of the organization (either orgs or dept) -->
@@ -136,8 +137,9 @@ $allEventManagementsTab = $orgsDetails->fetchAllEvents($conn);
                                     <p><?php echo !empty($org['organization_name']) ? htmlspecialchars($org['organization_name']) : 'No Organization Name'; ?></p>
                                 </div>
                             </div>
-                        <?php endforeach; ?>
-                    </div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
 
 
 

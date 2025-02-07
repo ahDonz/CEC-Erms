@@ -13,7 +13,6 @@ $organization_name = $_SESSION['organization_name'];
 
 $orgsData = new orgsData($conn, $organization_name);
 $orgsDetails = new orgsDetails($conn);
-
 $data = $orgsData->getOrganizationAndMembers();
 
 $organization = $data['organization'];
@@ -23,11 +22,9 @@ include './public/component/header.php'; // Assuming header has the navigation b
 
 $events = $orgsData->fetchEventRequests($conn, $organization_name);
 
-// Initialize notification message and count
 $notificationMessage = '';
 $notificationCount = 0;
 
-// Check if any event is approved, revised, or requires attention
 foreach ($events as $event) {
     if ($event['status'] === 'Approved') {
         $notificationMessage = "The event '{$event['event_name']}' has been approved!";
@@ -55,7 +52,7 @@ foreach ($events as $event) {
                     <?php foreach ($events as $event): ?>
                         <div class="orgs-request">
                             <div class="request-img">
-                                <img src="./public/asset/img/orgsImg/<?= htmlspecialchars($event['organization_name']) ?>.jpg" alt="Event Image">
+                            <img src="<?php echo !empty($event['img_org']) ? './public/asset/uploads/' . $event['img_org'] : './public/asset/img/default.png'; ?>" alt="Organization Image">
                             </div>
                             <div class="request-details">
                                 <div class="details-header">
@@ -64,7 +61,7 @@ foreach ($events as $event) {
                                 </div>
                                 <div class="details-seemore">
                                     <p><?= htmlspecialchars($event['status']) ?></p>
-                                    <a href="event_details.php?event_id=<?= $event['event_id'] ?>">See More</a>
+                                    <a href="router.php?page=viewRequest&id=<?= $event['event_id'] ?>">See More</a>
                                 </div>
                             </div>
                         </div>
@@ -103,8 +100,8 @@ foreach ($events as $event) {
                     <?php if (!empty($members)): ?>
                         <?php foreach ($members as $member): ?>
                             <div class="list">
-                                <img src="./public/asset/img/default.png" alt="Member Image">
                                 <p><?php echo htmlspecialchars($member['name']); ?></p>
+                                <!-- <p><?php echo htmlspecialchars($member['position']); ?></p> -->
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>

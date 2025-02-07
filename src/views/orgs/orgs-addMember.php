@@ -10,15 +10,11 @@ if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SES
     exit();
 }
 
-
-// Get the organization name from the session
 $organization_name = $_SESSION['organization_name'];
 
-// Initialize the OrgsData class with the current organization
 $orgsData = new orgsData($conn, $organization_name);  
-
-// Fetch organization data and members
 $data = $orgsData->getOrganizationAndMembers();
+
 if (isset($data['error'])) {
     echo "Error: " . $data['error'];
 } else {
@@ -30,43 +26,59 @@ $positions = $orgsData->getpositionOrgs();
 
 include './public/component/header.php';
 
-// Handle form submission to add a new member
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Get the form data
     $name = $_POST['name'];
     $position = $_POST['position'];
     $courseYear = $_POST['course_year'];
     $email = $_POST['email'];
     $phoneNumber = $_POST['phone_number'];
     $address = $_POST['address'];
-    $organizationName = isset($_SESSION['organization_name']) ? $_SESSION['organization_name'] : null;
+    $organizationName = $_SESSION['organization_name'] ?? null;
+    $error_message = '';
 
-    // Handle image upload if there's a file
-    $imagePath = null;  // Default to null
+    // Image handling
+    $imagePath = null;
     if (isset($_FILES['img']) && $_FILES['img']['error'] === UPLOAD_ERR_OK) {
-        $targetDir = "uploads/"; // Directory to store images
+        $targetDir = "./public/asset/img/";
         $imagePath = $targetDir . basename($_FILES['img']['name']);
-        move_uploaded_file($_FILES['img']['tmp_name'], $imagePath);
+        
+        // Check image file type and size
+        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+        $fileType = mime_content_type($_FILES['img']['tmp_name']);
+        if (!in_array($fileType, $allowedTypes)) {
+            $error_message = "Invalid image type. Only JPEG, PNG, and GIF are allowed.";
+        } elseif ($_FILES['img']['size'] > 5000000) { // Max size 5MB
+            $error_message = "Image size exceeds the limit of 5MB.";
+        } else {
+            move_uploaded_file($_FILES['img']['tmp_name'], $imagePath);
+        }
     } else {
-        $imagePath = 'uploads/default.png';  // Default image if no image is uploaded
+        $imagePath = 'uploads/default.png';
     }
 
-    // Process the member addition
-    if ($organizationName) {
-        // Initialize the Process class and add the member
+    if (!$error_message && $organizationName) {
         $memberProcess = new Process($conn);
         if ($memberProcess->addMember($name, $position, $courseYear, $email, $phoneNumber, $address, $organizationName, $imagePath)) {
-            echo "Member added successfully!";
+            $success_message = "Member added successfully!";
             header("Location: router.php?page=Account");
             exit();
         } else {
-            echo "Error adding member. Please try again.";
+            $error_message = "Error adding member. Please try again.";
         }
-    } else {
-        echo "Organization name not found in session.";
+    } elseif (!$organizationName) {
+        $error_message = "Organization name not found in session.";
     }
 }
 ?>
+        <?php if (!empty($error_message)): ?>
+            <div class="error" id="error-message"><?php echo $error_message; ?></div>
+        <?php endif; ?>
+
+        <?php if (!empty($success_message)): ?>
+            <div class="success" id="success-message">
+                <p><?php echo $success_message; ?></p>
+            </div>
+        <?php endif; ?>
 
 
 <div class="admin_container">
@@ -80,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="addMember-Container">
             <div class="add-user-form-container" >
                 <h3>Add New Member</h3>
-                <form action="" method="POST">
+                <form action="" method="POST"    >
                     <div class="form-col">
                         <div class="form-row">
                             <label for="name">Name:</label>
@@ -124,10 +136,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <input type="text" name="address" required><br>
                         </div>
                     </div>
-                    <div class="form-col">
+                    <!-- <div class="form-col">
                         <label for="img">Image:</label>
-                        <input type="file" name="img" accept="image/*" ><br>
-                    </div>
+                        <input type="file" name="img" accept="image/*"><br>
+                    </div> -->
                     <div class="btn">
                         <button type="submit">Add Member</button>
                         <button type="button" onclick="location.href='router.php?page=Account'">Cancel</button>

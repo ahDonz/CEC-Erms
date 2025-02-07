@@ -60,8 +60,8 @@ if (isset($_SESSION['message'])) {
               <div class="header-counter">
               <i class="fa-solid fa-user-group"></i>
                 <div class="header-detail">
-                <h2><strong> <?php echo $totalEvents['complete']; ?></strong></h2>
-                <p>complete event</p>
+                <h2><strong> <?php echo $totalEvents['approved']; ?></strong></h2>
+                <p>Approved event</p>
                 </div>
               </div>
               <div class="header-counter">
@@ -103,7 +103,7 @@ if (isset($_SESSION['message'])) {
                     <tr>
                         <th>ID</th>
                         <th>Event Name</th>
-                        <th>Organization Name</th>
+                        <th>Orgs/Dept Name</th>
                         <th>Time</th>
                         <th>Date</th>
                         <th>Location</th>
@@ -149,7 +149,7 @@ if (isset($_SESSION['message'])) {
                             <?php
                         }
                     } else {
-                        echo "<tr><td colspan='8'>No events found.</td></tr>";
+                      
                     }
                     ?>
                 </tbody>
@@ -214,7 +214,7 @@ if (isset($_SESSION['message'])) {
                             <?php
                         }
                     } else {
-                        echo "<tr><td colspan='6'>No events found.</td></tr>";
+                 
                     }
                     ?>
                         </tbody>
@@ -229,7 +229,7 @@ if (isset($_SESSION['message'])) {
                     <tr>
                         <th>ID</th>
                         <th>Event Name</th>
-                        <th>Organization Name</th>
+                        <th>Department Name</th>
                         <th>Time</th>
                         <th>Date</th>
                         <th>Location</th>
@@ -274,7 +274,7 @@ if (isset($_SESSION['message'])) {
                             <?php
                         }
                     } else {
-                        echo "<tr><td colspan='6'>No events found.</td></tr>";
+                       
                     }
                     ?>
                         </tbody>
@@ -288,18 +288,14 @@ if (isset($_SESSION['message'])) {
 
 <script>
   function openTab(evt, tabName) {
-    // Hide all tab contents
     const tabContents = document.querySelectorAll('.tab-content');
     tabContents.forEach(content => content.classList.remove('active'));
 
-    // Remove the 'active' class from all tab buttons
     const tabButtons = document.querySelectorAll('.tab-button');
     tabButtons.forEach(button => button.classList.remove('active'));
 
-    // Show the clicked tab content
     document.getElementById(tabName).classList.add('active');
 
-    // Add 'active' class to the clicked tab button
     evt.currentTarget.classList.add('active');
   }
 </script>

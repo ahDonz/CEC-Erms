@@ -19,6 +19,7 @@
   justify-content: space-between; 
   padding: 5px; 
   box-sizing: border-box; 
+  overflow: hidden;
 }
 
 .wrapper header {

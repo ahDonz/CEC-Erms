@@ -1,5 +1,4 @@
 <?php
-   
    if (isset($_POST['submit'])) {
     $accountHandler = new AccountHandler($conn);
     $accountHandler->createAccount($_POST, $_FILES);
@@ -9,7 +8,6 @@
     $success_message = $accountHandler->getSuccessMessage();
 }
 ?>
-   <!-- Display messages properly -->
    <style>
     .error {
         color: #fff;
@@ -36,6 +34,7 @@
         top: 15px;
         left: 34%;
     }
+    
 </style>
 <?php if (!empty($error_message)): ?>
     <div class="error" id="error-message"><?php echo $error_message; ?></div>

@@ -13,6 +13,8 @@ if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SES
 
 $organization_name = $_SESSION['organization_name'];
 $orgsDetails = new orgsDetails($conn);
+$orgsData = new orgsData($conn, $organization_name);
+
 
 include './public/component/header.php';
 // Fetch organization data

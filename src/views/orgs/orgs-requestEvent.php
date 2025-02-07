@@ -24,6 +24,8 @@ $eventRequests = $orgsData->fetchEventRequests($conn , $organization_name);
                 <a href="router.php?page=addRequest">
                     <button><i class="fas fa-plus-circle"></i> Request Event</button>
                 </a>
+
+           
             </div>
             <div class="request-table">
                 <div class="event-table">

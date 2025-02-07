@@ -74,7 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $existing_event_count = $stmt_check->fetchColumn();
 
     if ($existing_event_count > 0) {
-        echo "An event with the same name and date range already exists!";
+        
+        $error_message = "An event with the same name and date range already exists!";
         exit();
     }
 
@@ -138,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt_files->bindParam(':additional_files', $additional_files);
     $stmt_files->execute();
 
-    echo "Event added successfully!";
+    $success_message =  "Event added successfully!";
 }
 
 // Fetch all buildings
@@ -156,6 +157,43 @@ $calendarEvents = $orgsData->getCalendarEvents($conn);
 
 
 ?>
+<style>
+    .error {
+    color: #fff;
+    background-color: #d9534f; /* Red */
+    padding: 10px;
+    border-radius: 5px;
+    margin: 10px 0;
+    text-align: center;
+    font-weight: bold;
+    position: absolute;
+    top: 15px;
+    left: 34%;
+}
+
+.success {
+    color: #fff;
+    background-color: #5cb85c; /* Green */
+    padding: 10px;
+    border-radius: 5px;
+    margin: 10px 0;
+    text-align: center;
+    font-weight: bold;
+    position: absolute;
+    top: 15px;
+    left: 34%;
+}
+</style>
+<?php if (!empty($error_message)): ?>
+    <div class="error" id="error-message"><?php echo $error_message; ?></div>
+<?php endif; ?>
+
+<?php if (!empty($success_message)): ?>
+    <div class="success" id="success-message">
+        <p><?php echo $success_message; ?></p>
+    </div>
+<?php endif; ?>
+
 
 
 <?php include './public/component/header.php'; ?>
@@ -166,9 +204,9 @@ $calendarEvents = $orgsData->getCalendarEvents($conn);
             
 
 
-            <div class="list-planned">
+            <!-- <div class="list-planned">
                 <div class="planned-button">
-                    <p>calendar event</p>
+                    <p>calendar event</p>       
 
                 </div>
                 <div class="planned-list">
@@ -190,7 +228,7 @@ $calendarEvents = $orgsData->getCalendarEvents($conn);
                 </div>
 
 
-            </div>
+            </div> -->
             <div class="list-request-data">
                 <div class="request-button">
                 <p>request event</p>
@@ -462,6 +500,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
+// Function to vanish the message after 2 seconds
+window.addEventListener("DOMContentLoaded", function() {
+    setTimeout(function() {
+        // Select the error and success message elements
+        const errorMessage = document.getElementById('error-message');
+        const successMessage = document.getElementById('success-message');
+
+        // Add the 'vanish' class to fade them out
+        if (errorMessage) {
+            errorMessage.classList.add('vanish');
+        }
+        if (successMessage) {
+            successMessage.classList.add('vanish');
+        }
+    }, 2000); // Wait for 2 seconds before vanishing
+});
 
 
 

@@ -118,6 +118,7 @@ class orgsData {
         return $stmt->fetch(PDO::FETCH_ASSOC); 
     }
     
+    
 
 
     function getCalendarEvents($conn) {
@@ -218,7 +219,7 @@ class orgsDetails  {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
       }
       function getTotalByStatus($conn) {
-        $statuses = ['approve', 'revise', 'pending', 'upcoming', 'complete'];
+        $statuses = ['approved', 'revise', 'pending', 'upcoming', 'complete'];
         $totals = [];
     
         foreach ($statuses as $status) {

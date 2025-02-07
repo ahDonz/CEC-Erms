@@ -46,7 +46,7 @@ if (!$selectedEvent) {
                 <input type="text" value="<?php echo htmlspecialchars($selectedEvent['event_name']); ?>" readonly>
                   </div>
                   <div class="form-row">
-                  <label>Event Name:</label>
+                  <label>Status:</label>
                 <input type="text" value="<?php echo htmlspecialchars($selectedEvent['status']); ?>" readonly>
                   </div>
                 </div>
