@@ -155,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name']))
                             ?>
                             <div class="status-request">    
                             <h2><?php echo $totalEvents['all']; ?></h2>
-                            <p>total organization</p>
+                            <p> WTotal Events</p>
                             </div>
 
                         </div>

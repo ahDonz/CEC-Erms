@@ -287,18 +287,21 @@ button:hover {
                 <label for="event_description">G. Event Description:</label>
                 <textarea id="event_description" name="event_description" rows="4" required disabled><?php echo htmlspecialchars($eventDetails['event_description']); ?></textarea>
                 </div>
-               
             </div>
           
-           
             <?php   
-                if ($eventDetails['status'] !== 'approved' && $_SESSION['role'] !== 'admin') : ?>
+                if ($eventDetails['status'] === 'pending' ) : ?>
                     <form method="POST">
                         <input type="hidden" name="event_id" value="<?php echo htmlspecialchars($eventId); ?>">
+                       
+                    <?php    if ( $_SESSION['role'] !== 'admin') : ?>
 
                         <button type="submit" name="action" value="approve">Approve</button>
 
                         <button type="button" onclick="openModal()">Revise</button>
+                     <?php endif; ?>
+
+                      
 
                         <div id="commentModal" class="modal">
                             <div class="modal-content">
