@@ -972,13 +972,6 @@ a{
     align-items: center;
 }
 
-
-
-
-
-
-
-
 .admin_main .admin-info{
     margin-top: 8px;
     box-shadow: 2px 1px 3px gray;
@@ -2252,49 +2245,63 @@ a{
 
 
 .orgs_main .orgs-formRequest{
-    display: flex;
     height: 99vh;
-    align-items: center;
-    justify-content: center;
     overflow-y: scroll;
     overflow-x: hidden;
     max-width: 860px;
     width: 100%;
 }
 
-.orgs-formRequest .form-container {
-    width: 100%;
-    margin: 5px 10px 5px 5px;
-   }
-
-/* Title */
+.orgs-formRequest .form-container .logo-request{
+    width: 99%;
+    margin-bottom: 10px;
+    height: 100px;
+}
+.orgs-formRequest .form-container .logo-request img{
+    width:100%;
+    height: 120px;
+}
  .orgs-formRequest h1 {
    text-align: center;
    font-size: 28px;
    margin-bottom: 20px;
    color: #333;
 }
-
-/* Section headings */
-
-/* Form labels */
-.orgs-formRequest label {
-   font-size: 16px;
-   margin-bottom: 8px;
-   display: block;
-   color: #555;
+.orgs-formRequest h5{
+    text-align: center;
+    margin: 10px;
+    font-size: 29px;
+    font-style: italic;
+}
+.orgs-formRequest h3{
+    font-size: 17px;
+    margin-bottom: 5px;
+    font-weight: 400;
 }
 
-/* Form container for each input element */
+.orgs-formRequest label{
+    display: block;
+    margin-left: 10px;
+    margin-bottom: 5px;
+}
 .orgs-formRequest .form-col {
-   margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+.orgs-formRequest .form-col3{
+    display: flex;
+    justify-content: center;
+    margin-left: -40px;
+    align-items: center;
+}
+.orgs-formRequest .form-col2 {
+    display: flex;
+}
+.orgs-formRequest  .form-row{
+    display: flex;
+    flex-direction: column;
 }
 
-/* Flex layout for time and date pairs */
-.orgs-formRequest .form-row {
-   display: flex;
-   margin-bottom: 15px;
-}
 /* Ensuring styles apply only within .orgs-formRequest */
 .orgs-formRequest input[type="text"],
 .orgs-formRequest input[type="number"],
@@ -2304,18 +2311,21 @@ a{
 .orgs-formRequest textarea,
 .orgs-formRequest select,
 .orgs-formRequest input[type="file"] {
-   width: 96%;
+   width: 95%;
    padding: 10px;
    border: 1px solid #ddd;
    border-radius: 4px;
    font-size: 16px;
+   margin-left: 10px;
    transition: border 0.3s ease;
 }
 
 /* Input fields inside form-row within .orgs-formRequest */
 .orgs-formRequest .form-row input[type="time"],
-.orgs-formRequest .form-row input[type="date"] {
-   width: 359px;  /* Ensures two inputs in a row */
+.orgs-formRequest .form-row input[type="date"],
+.orgs-formRequest .form-row input[type="text"],
+.orgs-formRequest .form-row select {
+   width: 372px;  /* Ensures two inputs in a row */
 }
 
 /* Focused input fields */
@@ -2331,31 +2341,11 @@ a{
 /* Textarea inside .orgs-formRequest */
 .orgs-formRequest textarea {
    resize: vertical;
-   height: 100px;
-}
-
-/* Select dropdown inside .form-row */
-.orgs-formRequest .form-row .form-col select {
-   display: flex;
-   align-items: center;
-   width: 360px;
+   height: 80px;
 }
 
 
 
-/* Form labels */
-
-
-/* Form container for each input element */
-
-/* Flex layout for time and date pairs */
-.orgs-formRequest .form-row {
-   display: flex;
-   gap: 20px;  /* Space between the two elements */
-   margin-bottom: 15px;
-}
-
-/* Checkbox group */
 .orgs-formRequest .checkbox-group {
    display: flex;
    flex-direction: column;
@@ -2382,9 +2372,8 @@ a{
 .orgs-formRequest .form-container button:hover {
    background-color: #5a4bbf;
 }
-.orgs-formRequest .form-container {
-   margin-top: 810px;
-}
+
+
 
 .admin_main .orgs_details_main{
     width: 100%;
@@ -2632,25 +2621,8 @@ a{
 }
 
 
-.event-details-container {
-    width: 80%;
-    max-width: 1200px;
-    margin: 40px auto;
-    background: #ffffff;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0px 5px 12px rgba(0, 0, 0, 0.15);
-    font-family: 'Arial', sans-serif;
-}
 
-.event-details-container h2 {
-    text-align: center;
-    color: #2c3e50;
-    margin-bottom: 20px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: bold;
-}
+
 
 .event-form {
     display: flex;
@@ -2724,107 +2696,48 @@ a{
     background: #c0392b;
 }
 
-
-.orgs_main .event-details-container{
+.admin_container .admin_main .admin-form-view{
     border: var(--main-border);
-    width: 98%;
-    display: flex;
-    justify-content: space-between;
+    width: 100%;
+    height: 95vh;
+    margin-top: 10px;
     overflow-y: scroll;
-    overflow-x: hidden;
 }
 
 
-.orgs_main .event-details-container {
-    border: var(--main-border);
-    width: 98%;
-    height: 84vh;
-    display: flex;
-    flex-direction: column;
-    padding: 20px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    overflow-y: auto;
-}
 
-.orgs_main .event-details-container .form-details-views {
+.orgs-formRequest  .approval-signature{
     width: 100%;
     display: flex;
+    align-items: center;
+    justify-content: center;
     flex-direction: column;
-    gap: 15px;
+    height: 220px;
+    margin: 20px 2px;    
 }
-
-.orgs_main .event-details-container .form-col {
+.orgs-formRequest  .approval-signature .approval-head1,
+    .orgs-formRequest  .approval-signature .approval-head2 {
     display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
+    justify-content: space-between;
+    line-height: 19px;
+    font-size: 20px;
+    width: 90%;
+    margin-bottom: 30px;
+    text-align: center;
 }
-
-.orgs_main .event-details-container .form-row {
-    display: flex;
-    flex-direction: column;
-    width: calc(50% - 10px);
+.orgs-formRequest .approval-signature .title-approval{
+    text-align: left;
 }
-
-.orgs_main .event-details-container .form-row label {
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 5px;
-}
-
-.orgs_main .event-details-container .form-row input,
-.orgs_main .event-details-container .form-row textarea {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    font-size: 14px;
-    background: #fff;
-    resize: none;
-}
-.orgs_main .event-details-container  .form-row2 label {
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 5px;
-    display: block;
-
-}
-.orgs_main .event-details-container  .form-row2 textarea {
-    width:  800px;
-    height: 8vh;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    font-size: 14px;
-    background: #fff;
-    resize: none;
+.orgs-formRequest .approval-signature .assistant p{
+    border-top: 1px solid black;
+    line-height: 10px;
+    margin: 40px 2px;
 }
 
 
-
-.orgs_main .event-details-container .form-row a {
-    display: inline-block;
-    margin-top: 5px;
-    color: #007bff;
-    text-decoration: none;
-    font-weight: bold;
+.approval-signature .approval-head1 h4,
+.approval-signature .approval-head2 h4{
+    border-bottom: 1px solid black;
 }
 
-.orgs_main .event-details-container .form-row a:hover {
-    text-decoration: underline;
-}
 
-@media (max-width: 768px) {
-    .orgs_main .event-details-container {
-        height: auto;
-        padding: 15px;
-    }
-    
-    .orgs_main .event-details-container .form-col {
-        flex-direction: column;
-    }
-
-    .orgs_main .event-details-container .form-row {
-        width: 100%;
-    }
-}

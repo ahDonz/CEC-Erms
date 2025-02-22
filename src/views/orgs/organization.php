@@ -40,6 +40,7 @@ foreach ($events as $event) {
 
 <div class="admin_container">
     <?php include './public/includes/sideBar-orgs.php'; ?>
+    <!-- <pre><?php print_r($event); ?></pre> -->
 
     <div class="orgs_main">
         <div class="orgs-extend">
@@ -52,7 +53,9 @@ foreach ($events as $event) {
                     <?php foreach ($events as $event): ?>
                         <div class="orgs-request">
                             <div class="request-img">
-                            <img src="<?php echo !empty($event['img_org']) ? './public/asset/uploads/' . $event['img_org'] : './public/asset/img/default.png'; ?>" alt="Organization Image">
+                        
+                            <img src="<?php echo !empty($event['event_picture']) ? './public/asset/fileUploads/' . $event['event_picture'] : './public/asset/img/default.png'; ?>" alt="Organization Image">
+
                             </div>
                             <div class="request-details">
                                 <div class="details-header">

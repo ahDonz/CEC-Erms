@@ -13,11 +13,9 @@ include './src/controllers/OrgsData.php';
 $orgsData = new orgsData($conn, $organization_name);
 $eventRequests = $orgsData->fetchEventRequests($conn, $organization_name);
 
-// Get the event ID from the URL
 $event_id = isset($_GET['id']) ? $_GET['id'] : null;
 $selectedEvent = null;
 
-// Find the event details by matching event_id
 foreach ($eventRequests as $event) {
     if ($event['event_id'] == $event_id) {
         $selectedEvent = $event;
@@ -30,90 +28,195 @@ if (!$selectedEvent) {
     exit();
 }
 
+
 ?>
 
+
 <?php include './public/component/header.php'; ?>
+<!-- <pre><?php print_r($selectedEvent); ?></pre> -->
 
 <div class="admin_container">
     <?php include './public/includes/sideBar-orgs.php'; ?>
     <div class="orgs_main">
-        <div class="event-details-container">
-          <h2>event details</h2>
-            <div class="form-details-views">
-                <div class="form-col">
-                  <div class="form-row">
-                  <label>Event Name:</label>
-                <input type="text" value="<?php echo htmlspecialchars($selectedEvent['event_name']); ?>" readonly>
-                  </div>
-                  <div class="form-row">
-                  <label>Status:</label>
-                <input type="text" value="<?php echo htmlspecialchars($selectedEvent['status']); ?>" readonly>
-                  </div>
-                </div>
-                <div class="form-col">
-                  <div class="form-row">
-                  <label>Start Date:</label>
-                  <input type="text" value="<?php echo date('F j, Y', strtotime($selectedEvent['start_date'])); ?>" readonly>
-                  </div>
-                  <div class="form-row">
 
-                  <label>End Date:</label>
-                  <input type="text" value="<?php echo date('F j, Y', strtotime($selectedEvent['end_date'])); ?>" readonly>
-                    </div>
-                  </div>
-                  
-                  <div class="form-col">
-                  <div class="form-row">
-                  <label>Start Time:</label>
-                <input type="text" value="<?php echo date('h:i A', strtotime($selectedEvent['start_time'])); ?>" readonly>
-                  </div>
-                  <div class="form-row">
-
-                  <label>End Time:</label>
-                  <input type="text" value="<?php echo date('h:i A', strtotime($selectedEvent['end_time'])); ?>" readonly>
-                    </div>
-                  </div>
-
-                  <div class="form-col">
-                    <div class="form-row">
-                        <label>Building Name:</label>
-                        <input type="text" value="<?php echo htmlspecialchars($selectedEvent['building_name']); ?>" readonly>
-                    </div>
-                    <div class="form-row">
-                        <label>Room Number:</label>
-                        <input type="text" value="<?php echo htmlspecialchars($selectedEvent['room_number']); ?>" readonly>
-                    </div>
-                 
-                </div>
-                <div class="form-col">
-                          <div class="form-row2">
-                        <label>Event Description:</label>
-                        <textarea readonly><?php echo htmlspecialchars($selectedEvent['event_description']); ?></textarea>
-                          </div>
-                      
-         
-                        </div>
-                  </div>
-
-                  <div class="form-col">
-                    <div class="form-row">
-                    <label>Agenda File:</label>
-                <a href="<?php echo htmlspecialchars($selectedEvent['agenda_file']); ?>" target="_blank">View File</a>
-
-                    </div>
-                    <div class="form-row">
-                    <label>Additional Files:</label>
-                <a href="<?php echo htmlspecialchars($selectedEvent['additional_files']); ?>" target="_blank">View File</a>
-         
-                    </div>
-                  </div>
-                  <div class="form-row">
-                        <label>Specific Location:</label>
-                        <input type="text" value="<?php echo htmlspecialchars($selectedEvent['specific_location']); ?>" readonly>
-                    </div>
+    <div class="orgs-formRequest">
+        <form action="" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
+        <div class="form-container">
+            <div class="logo-request">
+                <img src="./public/asset/img/logocec.JPG" alt="CEC Logo">
             </div>
-           
+            <h5>Event Form</h5>
+            <section>
+                <div class="form-col">
+                    <label for="rationale">Rationale:</label>
+                    <textarea name="rationale" readonly><?php echo htmlspecialchars($selectedEvent['rationale']); ?></textarea>
+                </div>
+                <div class="form-col">
+                    <label>Objectives:</label><br>
+                    <textarea id="objectives" name="objectives" readonly><?php echo htmlspecialchars($selectedEvent['objectives']); ?></textarea>
+                </div>
+                <h2>I. Event Details:</h2>
+                <label for="event_name">A. Event Name:</label>
+                <div class="form-col">
+                    <input type="text" id="event_name" name="event_name" value="<?php echo htmlspecialchars($selectedEvent['event_name']); ?>" readonly>
+                </div>
+                <input type="hidden" id="organization_name" name="organization_name" value="<?php echo $_SESSION['organization_name']; ?>">
 
+                <h3>B. Proposed Date and Time:</h3>
+                <div class="form-col2">
+                    <div class="form-row">
+                        <label for="start_date">Start Date:</label>
+                        <input type="date" id="start_date" name="start_date" value="<?php echo $selectedEvent['start_date']; ?>" readonly>
+                    </div>
+                    <div class="form-row">
+                        <label for="end_date">End Date:</label>
+                        <input type="date" id="end_date" name="end_date" value="<?php echo $selectedEvent['end_date']; ?>" readonly>
+                    </div>
+                </div>
+                <div class="form-col2">
+                    <div class="form-row">
+                        <label for="start_time">Start Time:</label>
+                        <input type="time" id="start_time" name="start_time" value="<?php echo $selectedEvent['start_time']; ?>" readonly>
+                    </div>
+                    <div class="form-row">
+                        <label for="end_time">End Time:</label>
+                        <input type="time" id="end_time" name="end_time" value="<?php echo $selectedEvent['end_time']; ?>" readonly>
+                    </div>
+                </div>
+                <h3>C. Location/Venue</h3>
+                <div class="form-col2">
+                    <div class="form-row">
+                        <label for="building">Building:</label>
+                        <input type="text" id="building" name="building" value="<?php echo htmlspecialchars($selectedEvent['building_name']); ?>" readonly>
+                    </div>
+                    <div class="form-row">
+                        <label for="room">Room:</label>
+                        <input type="text" id="room" name="room" value="<?php echo htmlspecialchars($selectedEvent['room_number']); ?>" readonly>
+                    </div>
+                </div>
+                <div class="form-col">
+                    <label for="event_description">D. Purpose/Description of the Event:</label>
+                    <textarea id="event_description" name="event_description" rows="4" readonly><?php echo htmlspecialchars($selectedEvent['event_description']); ?></textarea>
+                </div>
+                <div class="form-col">
+                    <label for="expected_participants">E. Expected Number of Participants:</label>
+                    <input type="number" id="expected_participants" name="expected_participants" value="<?php echo htmlspecialchars($selectedEvent['expected_participants']); ?>" readonly>
+                </div>
+                <div class="form-col">
+                    <label for="specific_location">F. Specific Room or Area (optional):</label>
+                    <input type="text" id="specific_location" name="specific_location" value="<?php echo htmlspecialchars($selectedEvent['specific_location']); ?>" readonly>
+                </div>
+            </section>
+
+            <section>
+              <h2>II. Event Program and Activities:</h2>
+              
+              <!-- Display Agenda File -->
+              <div class="form-col">
+                  <label for="agenda_file">A. Agenda or Schedule:</label>
+                  <?php if (!empty($selectedEvent['agenda_file'])): ?>
+                      <p>Uploaded File: 
+                          <a href="public/asset/fileUploads/<?php echo htmlspecialchars($selectedEvent['agenda_file']); ?>" target="_blank">
+                              View File
+                          </a>
+                      </p>
+                  <?php else: ?>
+                      <p>No file uploaded</p>
+                  <?php endif; ?>
+              </div>
+              
+              <div class="form-col">
+                <label for="event_picture">B. Picture of the Event:</label>
+                  <?php if (!empty($selectedEvent['event_picture'])): ?>
+                      <p>Uploaded Image:</p>
+                      <img src="public/asset/fileUploads/<?php echo htmlspecialchars($selectedEvent['event_picture']); ?>" 
+                          alt="Event Picture" style="max-width: 200px; height: auto;">
+                  <?php else: ?>
+                      <p>No image uploaded</p>
+                  <?php endif; ?>
+              </div>
+
+          </section>
+
+
+            <section>
+                <h2>III. Safety and Security:</h2>
+                <div class="form-col">
+                    <label>Check the boxes below if applicable:</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="cec_task_force" name="safety_check[]" value="CEC Task Force" 
+                            <?php echo strpos($selectedEvent['safety_check'], 'CEC Task Force') !== false ? 'checked disabled' : 'disabled'; ?>>
+                        <label for="cec_task_force">CEC Task Force</label>
+                        <input type="checkbox" id="ambulance" name="safety_check[]" value="AMBULANCE" 
+                            <?php echo strpos($selectedEvent['safety_check'], 'AMBULANCE') !== false ? 'checked disabled' : 'disabled'; ?>>
+                        <label for="ambulance">AMBULANCE</label>
+                        <input type="checkbox" id="others" name="safety_check[]" value="Others" disabled>
+                        <label for="others">Others:</label>
+                        <input type="text" id="other_safety" name="other_safety" readonly>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+              <h2>IV. Additional Comments or Attachments:</h2>
+              <div class="form-col">
+              <label for="additional_files">C. Additional Files:</label>
+                <?php if (!empty($selectedEvent['additional_files'])): ?>
+                    <ul>
+                        <?php 
+                            $additional_files = json_decode($selectedEvent['additional_files'], true); 
+                            if (is_array($additional_files)) {
+                                foreach ($additional_files as $file): ?>
+                                    <li>
+                                        <a href="public/asset/fileUploads/<?php echo htmlspecialchars($file); ?>" target="_blank">
+                                            <?php echo htmlspecialchars($file); ?>
+                                        </a>
+                                    </li>
+                                <?php endforeach; 
+                            } else {
+                                echo "<p>No additional files uploaded</p>";
+                            }
+                        ?>
+                    </ul>
+                <?php else: ?>
+                    <p>No additional files uploaded</p>
+                <?php endif; ?>
+            </div>
+            </section>
+
+            <div class="title-approval">
+                <h2>Approval Signatures:</h2>
+            </div> 
+
+            <div class="approval-signature">
+                <div class="assistant">
+                    <p> ASSISTANT PRINCIPAL/DEAN</p>
+                </div>
+                <div class="approval-head1">
+                    <div class="head1">
+                        <h4>MR.GEROLD DE LA PENA</h4>
+                        <p>SAS Head</p>
+                    </div>
+                    <div class="head2">
+                        <h4>DR.ARLENE C. OKORA</h4>
+                        <p>Academic Head</p>
+                    </div>
+                </div>
+                <div class="approval-head2">
+                    <div class="head1">
+                        <h4>MR.JOHN B. MARA-AT</h4>
+                        <p>Senior Liaison Officer</p>
+                    </div>
+                    <div class="head2">
+                        <h4>MR.JOHNNY LEE SY</h4>
+                        <p>Assistant Director</p>
+                    </div>
+                </div>
+            </div>
         </div>
+    </form>
+
+    </div>
+
     </div>
 </div>

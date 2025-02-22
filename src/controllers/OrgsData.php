@@ -83,16 +83,17 @@ class orgsData {
     function fetchEventRequests($conn, $organization_name) {
         $sql = "SELECT 
                     er.event_id, er.event_name, er.start_date, er.end_date, 
-                    er.start_time, er.end_time, er.event_description, er.status ,er.revision_comment,
+                    er.start_time, er.end_time, er.event_description, er.status,
+                    er.expected_participants, er.revision_comment, er.rationale , er.objectives,
                     el.building_name, el.room_number, el.specific_location, 
-                    ef.safety_check, ef.additional_files, ef.agenda_file, 
+                    ef.safety_check, ef.additional_files, ef.agenda_file,  ef.event_picture,
                     eo.organization_name, eo.role  
                 FROM event_request er
                 LEFT JOIN event_location el ON er.event_id = el.event_id
                 LEFT JOIN event_files ef ON er.event_id = ef.event_id
                 LEFT JOIN event_organization eo ON er.event_id = eo.event_id
                 WHERE eo.organization_name = :organization_name
-                ORDER BY er.start_date DESC";  
+                ORDER BY er.event_id DESC";  
     
         $stmt = $conn->prepare($sql);
         
@@ -203,7 +204,7 @@ class orgsDetails  {
                     er.event_id, er.event_name, er.start_date, er.end_date, 
                     er.start_time, er.end_time, er.event_description, er.status,
                     el.building_name, el.room_number, el.specific_location, 
-                    ef.safety_check, ef.additional_files, ef.agenda_file, 
+                    ef.safety_check, ef.additional_files, ef.agenda_file,
                     eo.organization_name, eo.role,
                     o.img_org, o.organization_coordinator, o.organization_email, 
                     o.organization_details, o.organization_mission, o.organization_vision, o.organization_goal

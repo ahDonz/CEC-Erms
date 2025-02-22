@@ -9,7 +9,6 @@
     <title>Admin Page</title>
     <link rel="stylesheet" href="./public/asset/css/main.css">
     <link rel="stylesheet" href="./public/asset/css/modal.css">
-    <link rel="stylesheet" href="./public/asset/css/form.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <style>

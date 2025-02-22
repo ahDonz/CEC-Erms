@@ -5,12 +5,10 @@ require_once './src/controllers/Process.php';
 
 session_start();
 
-
 if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SESSION['role'] !== 'dept')) {
     header("Location: router.php?page=login");
     exit();
 }
-
 
 $organization_name = $_SESSION['organization_name'];
 $userRole = $_SESSION['role'];
@@ -45,26 +43,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $specific_location = $_POST['specific_location'];
     $event_description = $_POST['event_description'];
     $expected_participants = $_POST['expected_participants'];
+    $rationale = $_POST['rationale'];
+    $objectives = $_POST['objectives'];
     $role = $userRole;
     
     $safety_check = isset($_POST['safety_check']) ? implode(", ", $_POST['safety_check']) : null;
-    $additional_files = isset($_POST['additional_files']) ? $_POST['additional_files'] : null;
-
     $agenda_file = null;
     if (!empty($_FILES['agenda_file']['name'])) {
         $target_dir = "public/asset/fileUploads/";
-        $agenda_file = $target_dir . basename($_FILES["agenda_file"]["name"]);
-        move_uploaded_file($_FILES["agenda_file"]["tmp_name"], $agenda_file);
+        $agenda_filename = basename($_FILES["agenda_file"]["name"]);
+        $agenda_file = $agenda_filename; // Store only filename in DB
+        move_uploaded_file($_FILES["agenda_file"]["tmp_name"], $target_dir . $agenda_filename);
     }
-
+    
+    $event_picture = null;
+    if (!empty($_FILES['event_picture']['name'])) {
+        $target_dir = "public/asset/fileUploads/";
+        $event_picture_filename = basename($_FILES["event_picture"]["name"]);
+        $event_picture = $event_picture_filename; // Store only filename in DB
+        move_uploaded_file($_FILES["event_picture"]["tmp_name"], $target_dir . $event_picture_filename);
+    }
+    
+    $additional_files = [];
+    $target_dir = "public/asset/fileUploads/";
+    
+    // Ensure additional_files exists and is an array
+    if (isset($_FILES['additional_files']['name']) && is_array($_FILES['additional_files']['name'])) {
+        foreach ($_FILES['additional_files']['name'] as $key => $filename) {
+            if (!empty($filename)) { // Ensure the filename is not empty
+                $file_name_only = basename($filename);
+                $file_path = $target_dir . $file_name_only;
+    
+                // Move the file and check if successful
+                if (move_uploaded_file($_FILES['additional_files']['tmp_name'][$key], $file_path)) {
+                    $additional_files[] = $file_name_only;
+                }
+            }
+        }
+    }
+    
+    // Convert array to string for database storage
+    $additional_files_str = !empty($additional_files) ? implode(",", $additional_files) : null;
+    
+      
     $check_query = "
-        SELECT COUNT(*) 
-        FROM event_request 
+        SELECT COUNT(*) FROM event_request 
         WHERE event_name = :event_name 
-        AND (
-            (start_date BETWEEN :start_date AND :end_date) 
-            OR (end_date BETWEEN :start_date AND :end_date)
-        )
+        AND ((start_date BETWEEN :start_date AND :end_date) 
+        OR (end_date BETWEEN :start_date AND :end_date))
     ";
     $stmt_check = $conn->prepare($check_query);
     $stmt_check->bindParam(':event_name', $event_name);
@@ -74,24 +100,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $existing_event_count = $stmt_check->fetchColumn();
 
     if ($existing_event_count > 0) {
-        
         $error_message = "An event with the same name and date range already exists!";
         exit();
     }
 
-    // Get the building name
-    $query = "SELECT building_name FROM Buildings WHERE building_code = :building_code";
-    $stmt = $conn->prepare($query);
-    $stmt->bindParam(':building_code', $building_code);
-    $stmt->execute();
-    $building_name = $stmt->fetchColumn();
-
-    $query = "
-    INSERT INTO event_request 
-    (event_name, start_date, end_date, start_time, end_time, event_description, expected_participants, status, created_at) 
-    VALUES 
-    (:event_name, :start_date, :end_date, :start_time, :end_time, :event_description, :expected_participants, 'Pending', NOW())
-";
+    $query = "INSERT INTO event_request (event_name, start_date, end_date, start_time, end_time, event_description, expected_participants, rationale, objectives, status, created_at) 
+              VALUES (:event_name, :start_date, :end_date, :start_time, :end_time, :event_description, :expected_participants, :rationale, :objectives, 'Pending', NOW())";
     $stmt = $conn->prepare($query);
     $stmt->bindParam(':event_name', $event_name);
     $stmt->bindParam(':start_date', $start_date);
@@ -100,49 +114,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->bindParam(':end_time', $end_time);
     $stmt->bindParam(':event_description', $event_description);
     $stmt->bindParam(':expected_participants', $expected_participants);
+    $stmt->bindParam(':rationale', $rationale);
+    $stmt->bindParam(':objectives', $objectives);
     $stmt->execute();
 
     $event_id = $conn->lastInsertId();
 
-    // Insert into `event_location`
-    $query_location = "
-        INSERT INTO event_location (event_id, building_name, room_number, specific_location) 
-        VALUES (:event_id, :building_name, :room_number, :specific_location)
-    ";
+    $query_location = "INSERT INTO event_location (event_id, building_name, room_number, specific_location) 
+                       VALUES (:event_id, (SELECT building_name FROM Buildings WHERE building_code = :building_code), :room_number, :specific_location)";
     $stmt_location = $conn->prepare($query_location);
     $stmt_location->bindParam(':event_id', $event_id);
-    $stmt_location->bindParam(':building_name', $building_name);
+    $stmt_location->bindParam(':building_code', $building_code);
     $stmt_location->bindParam(':room_number', $room_number);
     $stmt_location->bindParam(':specific_location', $specific_location);
     $stmt_location->execute();
 
-    // Insert into `event_organization`
-    $query_organization = "
-        INSERT INTO event_organization (event_id, role, organization_name) 
-        VALUES (:event_id, :role, :organization_name)
-    ";
+    $query_files = "INSERT INTO event_files (event_id, agenda_file, safety_check, additional_files, event_picture) 
+                     VALUES (:event_id, :agenda_file, :safety_check, :additional_files, :event_picture)";
+    $stmt_files = $conn->prepare($query_files);
+    $stmt_files->bindParam(':event_id', $event_id);
+    $stmt_files->bindParam(':agenda_file', $agenda_file);
+    $stmt_files->bindParam(':safety_check', $safety_check);
+    $stmt_files->bindParam(':additional_files', $additional_files_str);
+    $stmt_files->bindParam(':event_picture', $event_picture);
+    $stmt_files->execute();
+
+    $query_organization = "INSERT INTO event_organization (event_id, role, organization_name) 
+                           VALUES (:event_id, :role, :organization_name)";
     $stmt_organization = $conn->prepare($query_organization);
     $stmt_organization->bindParam(':event_id', $event_id);
     $stmt_organization->bindParam(':role', $role);
     $stmt_organization->bindParam(':organization_name', $organization_name);
     $stmt_organization->execute();
 
-    // Insert into `event_files`
-    $query_files = "
-        INSERT INTO event_files (event_id, agenda_file, safety_check, additional_files)
-        VALUES (:event_id, :agenda_file, :safety_check, :additional_files)
-    ";
-    $stmt_files = $conn->prepare($query_files);
-    $stmt_files->bindParam(':event_id', $event_id);
-    $stmt_files->bindParam(':agenda_file', $agenda_file);
-    $stmt_files->bindParam(':safety_check', $safety_check);
-    $stmt_files->bindParam(':additional_files', $additional_files);
-    $stmt_files->execute();
-
-    $success_message =  "Event added successfully!";
+    $success_message = "Event added successfully!";
 }
 
-// Fetch all buildings
 $query = "SELECT building_name, building_code FROM Buildings";
 $stmt = $conn->prepare($query);
 $stmt->execute();
@@ -150,50 +157,8 @@ $buildings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $orgsData = new orgsData($conn, $organization_name);
 $events = $orgsData->fetchEventRequests($conn, $organization_name);
-
-
 $calendarEvents = $orgsData->getCalendarEvents($conn);
-
-
-
 ?>
-<style>
-    .error {
-    color: #fff;
-    background-color: #d9534f; /* Red */
-    padding: 10px;
-    border-radius: 5px;
-    margin: 10px 0;
-    text-align: center;
-    font-weight: bold;
-    position: absolute;
-    top: 15px;
-    left: 34%;
-}
-
-.success {
-    color: #fff;
-    background-color: #5cb85c; /* Green */
-    padding: 10px;
-    border-radius: 5px;
-    margin: 10px 0;
-    text-align: center;
-    font-weight: bold;
-    position: absolute;
-    top: 15px;
-    left: 34%;
-}
-</style>
-<?php if (!empty($error_message)): ?>
-    <div class="error" id="error-message"><?php echo $error_message; ?></div>
-<?php endif; ?>
-
-<?php if (!empty($success_message)): ?>
-    <div class="success" id="success-message">
-        <p><?php echo $success_message; ?></p>
-    </div>
-<?php endif; ?>
-
 
 
 <?php include './public/component/header.php'; ?>
@@ -202,33 +167,6 @@ $calendarEvents = $orgsData->getCalendarEvents($conn);
     <div class="orgs_main">
         <div class="list-request">
             
-
-
-            <!-- <div class="list-planned">
-                <div class="planned-button">
-                    <p>calendar event</p>       
-
-                </div>
-                <div class="planned-list">
-                    <?php if (!empty($calendarEvents)): ?>
-                        <?php foreach ($calendarEvents as $calendarEvent): ?>
-                            <?php if ($_SESSION['organization_name'] === $calendarEvent['organization_name']): ?>
-                                <div class="list">
-                                    <div class="date">
-                                        <h2><?= date('d', strtotime($calendarEvent['event_date'])) ?></h2>
-                                        <p><?= strtolower(date('M', strtotime($calendarEvent['event_date']))) ?></p>
-                                    </div>
-                                    <p><?= htmlspecialchars($calendarEvent['event_name']) ?></p>
-                                </div>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <p>No events found.</p>
-                    <?php endif; ?>
-                </div>
-
-
-            </div> -->
             <div class="list-request-data">
                 <div class="request-button">
                 <p>request event</p>
@@ -251,135 +189,124 @@ $calendarEvents = $orgsData->getCalendarEvents($conn);
                 </div>
             </div>
         </div>
+
         <div class="orgs-formRequest">
             <form action="" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
-              <div class="form-container">
-              <section>
-                  <h2>I. Event Details:</h2>
+                <div class="form-container">
+                    <div class="logo-request">
+                        <img src="./public/asset/img/logocec.JPG" alt="CEC Logo">
+                    </div>
+                    <h5>Event Form</h5>
+                    <section>
+                        <div class="form-col">
+                            <label for="rationale">Rationale:</label>
+                            <textarea id="rationale" name="rationale" rows="3"></textarea>
 
-                  <div class="form-col">
-                      <label for="event_name">A. Event Name:</label>
-                      <input type="text" id="event_name" name="event_name" required>
-                  </div>
-                  <div class="form-col" style="display: none;">
-                      <label for="organization_name"></label>
-                      <input type="text" id="organization_name" name="organization_name" value="<?php echo $_SESSION['organization_name']; ?>" required>
-                  </div>
+                        </div>
+                        <div class="form-col">
+                            <label>Objectives:</label><br>
+                            <textarea id="objectives" name="objectives" rows="3"></textarea>
 
-                    <div class="form-col">
-                      <label for="proposed_date_time">B. Proposed Date and Time:</label>
-                      <div class="form-row">
-                          <div class="form-col">
-                              <label for="start_date">Start Date:</label>
-                              <input type="date" id="start_date" name="start_date" min="1900-01-01" max="2099-12-31" required>
-                          </div>
+                        </div>
+                        <h2>I. Event Details:</h2>
+                        <label for="event_name">A. Event Name:</label>
+                        <div class="form-col">
+                            <input type="text" id="event_name" name="event_name" required>
+                        </div>
+                        <input type="hidden" id="organization_name" name="organization_name" value="<?php echo $_SESSION['organization_name']; ?>">
 
-                          <div class="form-col">
-                              <label for="end_date">End Date:</label>
-                              <input type="date" id="end_date" name="end_date" min="1900-01-01" max="2099-12-31" required>
-                          </div>
-                      </div>
+                        <h3>B. Proposed Date and Time:</h3>
+                        <div class="form-col2">
+                            <div class="form-row">
+                                <label for="start_date">Start Date:</label>
+                                <input type="date" id="start_date" name="start_date" required>
+                            </div>
+                            <div class="form-row">
+                                <label for="end_date">End Date:</label>
+                                <input type="date" id="end_date" name="end_date" required>
+                            </div>
+                        </div>
+                        <div class="form-col2">
+                            <div class="form-row">
+                                <label for="start_time">Start Time:</label>
+                                <input type="time" id="start_time" name="start_time" required>
+                            </div>
+                            <div class="form-row">
+                                <label for="end_time">End Time:</label>
+                                <input type="time" id="end_time" name="end_time" required>
+                            </div>
+                        </div>
+                        <h3>C. Location/Venue</h3>
+                        <div class="form-col2">
+                            <div class="form-row">
+                                <label for="building"> Select Building:</label>
+                                <select id="building" name="building" required>
+                                    <option value="">Select a Building</option>
+                                    <?php foreach ($buildings as $building) {
+                                        echo "<option value='" . $building['building_code'] . "'>" . $building['building_name'] . "</option>";
+                                    } ?>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <label for="room"> Select Room:</label>
+                                <select id="room" name="room" required>
+                                    <option value="">Select a Room</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <label for="event_description">D. Purpose/Description of the Event:</label>
+                            <textarea id="event_description" name="event_description" rows="4" required></textarea>
+                        </div>
+                        <div class="form-col">
+                            <label for="expected_participants">E. Expected Number of Participants:</label>
+                            <input type="number" id="expected_participants" name="expected_participants" required>
+                        </div>
+                        
+                        <div class="form-col">
+                            <label for="specific_location">F. Specific Room or Area (optional):</label>
+                            <input type="text" id="specific_location" name="specific_location">
+                        </div>
+                    </section>
+                    <section>
+                        <h2>II. Event Program and Activities:</h2>
+                        <div class="form-col">
+                            <label for="agenda_file">A. Agenda or Schedule (Optional):</label>
+                            <input type="file" id="agenda_file" name="agenda_file" accept=".pdf,.doc,.docx,.jpg,.png">
+                        </div>
+                        <div class="form-col">
+                            <label for="Event_picture">B. Provide A Picture of Event (Required):</label>
+                            <input type="file" id="Event_picture" name="event_picture" accept="image/*" required>
+                        </div>
+                    </section>
+                    <section>
+                        <h2>III. Safety and Security:</h2>
+                        <div class="form-col">
+                            <label>Check the boxes below if applicable:</label>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="cec_task_force" name="safety_check[]" value="CEC Task Force">
+                                <label for="cec_task_force">CEC Task Force</label>
+                                <input type="checkbox" id="ambulance" name="safety_check[]" value="AMBULANCE">
+                                <label for="ambulance">AMBULANCE</label>
+                                <input type="checkbox" id="others" name="safety_check[]" value="Others">
+                                <label for="others">Others:</label>
+                                <input type="text" id="other_safety" name="other_safety">
+                            </div>
+                        </div>
+                    </section>
+                    <section>
+                        <h2>IV. Additional Comments or Attachments:</h2>
+                        <div class="form-col">
+                            <label for="additional_files">Attach additional documents:</label>
+                            <input type="file" name="additional_files[]" multiple>
 
-                      <div class="form-row">
-                          <div class="form-col">
-                              <label for="start_time">Start Time:</label>
-                              <input type="time" id="start_time" name="start_time" required>
-                          </div>
-
-                          <div class="form-col">
-                              <label for="end_time">End Time:</label>
-                              <input type="time" id="end_time" name="end_time" required>
-                          </div>
-                      </div>
-                  </div>
-
-
-                  <div class="form-row">
-                      <div class="form-col">
-                          <label for="building">C. Select Building:</label>
-                          <select id="building" name="building" required>
-                              <option value="">Select a Building</option>
-                              <?php
-                              foreach ($buildings as $building) {
-                                  echo "<option value='" . $building['building_code'] . "'>" . $building['building_name'] . "</option>";
-                              }
-                              ?>
-                          </select>
-                      </div>
-
-                      <div class="form-col">
-                          <label for="room">D. Select Room:</label>
-                          <select id="room" name="room" required>
-                              <option value="">Select a Room</option>
-                          </select>
-                      </div>
-                  </div>
-
-                  <div class="form-col">
-                      <label for="specific_location">E. Specific Room or Area (optional):</label>
-                      <input type="text" id="specific_location" name="specific_location">
-                  </div>
-
-                  <div class="form-col">
-                      <label for="event_description">F. Purpose/Description of the Event:</label>
-                      <textarea id="event_description" name="event_description" rows="4" required></textarea>
-                  </div>
-
-                  <div class="form-col">
-                      <label for="expected_participants">G. Expected Number of Participants/Attendees:</label>
-                      <input type="number" id="expected_participants" name="expected_participants" required>
-                  </div>
-              </section>
-
-              <!-- Event Program Section -->
-              <section>
-                  <h2>II. Event Program and Activities:</h2>
-                  <div class="form-col">
-                      <label for="agenda_file">A. Agenda or Schedule (You can attach your event/activity's program):</label>
-                      <input type="file" id="agenda_file" name="agenda_file">
-                  </div>
-              </section>
-
-              <!-- Safety and Security Section -->
-              <section>
-                  <h2>III. Safety and Security:</h2>
-                  <div class="form-col">
-                      <label>Check the boxes below if applicable for the event:</label>
-                      <div class="checkbox-group">
-                          <div class="group">
-                              <input type="checkbox" id="cec_task_force" name="safety_check[]" value="CEC Task Force">
-                              <label for="cec_task_force">CEC Task Force</label>
-                          </div>
-
-                          <div class="group">
-                              <input type="checkbox" id="ambulance" name="safety_check[]" value="AMBULANCE">
-                              <label for="ambulance">AMBULANCE</label>
-                          </div>
-
-                          <div class="group">
-                              <input type="checkbox" id="others" name="safety_check[]" value="Others">
-                              <label for="others">Others:</label>
-                              <input type="text" id="other_safety" name="safety_check[]">
-                          </div>
-                      </div>
-                  </div>
-              </section>
-
-              <!-- Additional Comments Section -->
-              <section>
-                  <h2>IV. Additional Comments or Attachments:</h2>
-                  <div class="form-col">
-                      <label for="additional_comments">- You may attach any additional documents or information relevant to the event:</label>
-                      <input type="file" id="additional-files" name="additional-files">
-                  </div>
-              </section>
-
-              <!-- Submit Button -->
-              <button type="submit">Submit Event Form</button>
-          </div>
-      </form>
-
+                        </div>
+                    </section>
+                    <button type="submit">Submit Event Form</button>
+                </div>
+            </form>
         </div>
+
     </div>
 </div>
 
@@ -516,9 +443,6 @@ window.addEventListener("DOMContentLoaded", function() {
         }
     }, 2000); // Wait for 2 seconds before vanishing
 });
-
-
-
 
 
 
