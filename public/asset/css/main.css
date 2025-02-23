@@ -2699,11 +2699,12 @@ a{
 }
 
 .admin_container .admin_main .admin-form-view{
-    border: var(--main-border);
-    width: 100%;
+    width: 80%;
     height: 95vh;
-    margin-top: 10px;
     overflow-y: scroll;
+    margin: 10px 15px;
+    overflow-x: hidden;
+
 }
 
 

@@ -352,7 +352,7 @@ class orgsDetails  {
     function fetchEventDetailsById($conn, $eventId) {
         // SQL to fetch event details by event_id
         $sql = "SELECT 
-                    er.event_id, er.event_name, er.start_date, er.end_date, 
+                    er.event_id, er.event_name, er.start_date, er.end_date, er.rationale , er.objectives ,
                     er.start_time, er.end_time, er.event_description, er.status, er.expected_participants,er.revision_comment,
                     el.building_name, el.room_number, el.specific_location, 
                     ef.safety_check, ef.additional_files, ef.agenda_file, 
