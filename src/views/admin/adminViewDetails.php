@@ -286,7 +286,7 @@ function sendNotification($organizationName, $notificationMessage) {
                     </section>
                 
             <?php
-            if ($eventDetails['status'] !== 'pending') : ?>
+           if ($eventDetails['status'] === 'Pending' && $_SESSION['role'] === 'super') : ?>
                 <form method="POST">
                     <input type="hidden" name="event_id" value="<?php echo htmlspecialchars($eventId); ?>">
 

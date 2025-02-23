@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     </div>
                     <div class="form-col">
-                        <div class="form-row">
+                        <div class="form-row2">
                             <label for="course_year">Course/Year:</label>
                             <input type="text" name="course_year" required><br>
                         </div>
