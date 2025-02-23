@@ -373,19 +373,6 @@ a{
 
  
 
-.search-bar {
-    border: none;
-    outline: none;
-    padding: 8px 12px;
-    font-size: 16px;
-    width: 100%;
-    border-radius: 25px;
-    background-color: transparent;
-}
-
-.search-bar::placeholder {
-    color: #888;
-}
 
 .search-btn {
     background-color: #799fe9;
@@ -474,9 +461,24 @@ a{
   }
   
   .extension-management .event-table td {
-    padding: 10px;
+    padding: 9px;
     border-top: 1px solid #ddd;
     font-size: 13px;
+  }
+  
+  .extension-management .event-table #mydate {
+    padding: 9px;
+    border-top: 1px solid #ddd;
+    font-size: 13px;
+    width: 80px;
+  }
+  
+  .extension-management .event-table #myroom {
+    padding: 9px;
+    border-top: 1px solid #ddd;
+    font-size: 13px;
+    display: flex;
+    border: var(--main-border);
   }
   
   /* Zebra striping effect */
@@ -2261,16 +2263,10 @@ a{
     width:100%;
     height: 120px;
 }
- .orgs-formRequest h1 {
-   text-align: center;
-   font-size: 28px;
-   margin-bottom: 20px;
-   color: #333;
-}
+ 
 .orgs-formRequest h5{
     text-align: center;
-    margin: 10px;
-    font-size: 29px;
+    font-size: 17px;
     font-style: italic;
 }
 .orgs-formRequest h3{
@@ -2282,7 +2278,6 @@ a{
 .orgs-formRequest label{
     display: block;
     margin-left: 10px;
-    margin-bottom: 5px;
 }
 .orgs-formRequest .form-col {
     display: flex;
@@ -2311,8 +2306,8 @@ a{
 .orgs-formRequest textarea,
 .orgs-formRequest select,
 .orgs-formRequest input[type="file"] {
-   width: 95%;
-   padding: 10px;
+   width: 98%;
+   padding:  6px 2px;
    border: 1px solid #ddd;
    border-radius: 4px;
    font-size: 16px;
@@ -2325,7 +2320,8 @@ a{
 .orgs-formRequest .form-row input[type="date"],
 .orgs-formRequest .form-row input[type="text"],
 .orgs-formRequest .form-row select {
-   width: 372px;  /* Ensures two inputs in a row */
+   width: 370px;  /* Ensures two inputs in a row */
+   
 }
 
 /* Focused input fields */
@@ -2341,7 +2337,7 @@ a{
 /* Textarea inside .orgs-formRequest */
 .orgs-formRequest textarea {
    resize: vertical;
-   height: 80px;
+   height: 70px;
 }
 
 
@@ -2349,11 +2345,17 @@ a{
 .orgs-formRequest .checkbox-group {
    display: flex;
    flex-direction: column;
+   
 }
 
 .orgs-formRequest .checkbox-group .group {
    display: flex;
-   flex-direction: column;
+   width: 500px;
+   gap: 10px;
+   text-align: start;
+}
+.checkbox-group .group .group-name{
+    font-size: 17px;
 }
 
 /* Button styling */
@@ -2712,32 +2714,42 @@ a{
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    height: 220px;
-    margin: 20px 2px;    
+    height: 190px;
+    margin: 10px 2px;    
 }
 .orgs-formRequest  .approval-signature .approval-head1,
-    .orgs-formRequest  .approval-signature .approval-head2 {
+ .orgs-formRequest  .approval-signature .approval-head2 {
     display: flex;
     justify-content: space-between;
     line-height: 19px;
-    font-size: 20px;
-    width: 90%;
-    margin-bottom: 30px;
+    font-size: 14px;
+    width: 85%;
+    margin-bottom: 15px;
     text-align: center;
 }
-.orgs-formRequest .approval-signature .title-approval{
+.orgs-formRequest  .title-approval{
+    margin-top: 5px;
     text-align: left;
 }
+
 .orgs-formRequest .approval-signature .assistant p{
     border-top: 1px solid black;
     line-height: 10px;
-    margin: 40px 2px;
+    font-size: 14px;
+    font-weight: bold;
+    margin: -10px 2px 30px 2px;
 }
 
 
 .approval-signature .approval-head1 h4,
 .approval-signature .approval-head2 h4{
     border-bottom: 1px solid black;
+    font-size: 17px;
+}
+.approval-signature .approval-head1 p,
+.approval-signature .approval-head2 p{
+    font-weight:500;
+    font-size: 16px;
 }
 
 

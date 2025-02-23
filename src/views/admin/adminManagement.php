@@ -130,13 +130,13 @@ if (isset($_SESSION['message'])) {
                                         echo date('g:ia', strtotime($event['start_time'])) . ' to ' . date('g:ia', strtotime($event['end_time'])); 
                                     ?>
                                 </td>
-                                <td>
+                                <td id="mydate">
                                     <?php 
                                         echo date('M j, Y', strtotime($event['start_date'])) . '<br>  ' . date('M j, Y', strtotime($event['end_date'])); 
                                     ?>
-                                </td>
+                                </td id='myroom'>
                                 <td>
-                                    <?php echo htmlspecialchars($event['building_name']) . ' - ' . htmlspecialchars($event['room_number']); ?>
+                                    <?php echo htmlspecialchars($event['building_name']) . ' <br> room ' . htmlspecialchars($event['room_number']); ?>
                                 </td>
                                 <td><?php echo htmlspecialchars($event['role']); ?></td>
                                 <td><?php echo htmlspecialchars($event['status']); ?></td>

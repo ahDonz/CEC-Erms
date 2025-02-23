@@ -30,7 +30,25 @@ if (!$selectedEvent) {
 
 
 ?>
+<style>
+    @media print {
+    body * {
+        visibility: hidden;
+    }
 
+    .form-container, .form-container * {
+        visibility: visible;
+    }
+
+    .form-container {
+        position: absolute;
+        left: 0;
+        top:  -5px;
+        width: 100%;
+    }
+}
+
+</style>
 
 <?php include './public/component/header.php'; ?>
 <!-- <pre><?php print_r($selectedEvent); ?></pre> -->
@@ -52,10 +70,10 @@ if (!$selectedEvent) {
                     <textarea name="rationale" readonly><?php echo htmlspecialchars($selectedEvent['rationale']); ?></textarea>
                 </div>
                 <div class="form-col">
-                    <label>Objectives:</label><br>
+                    <label>Objectives:</label>
                     <textarea id="objectives" name="objectives" readonly><?php echo htmlspecialchars($selectedEvent['objectives']); ?></textarea>
                 </div>
-                <h2>I. Event Details:</h2>
+                <h4>I. Event Details:</h4>
                 <label for="event_name">A. Event Name:</label>
                 <div class="form-col">
                     <input type="text" id="event_name" name="event_name" value="<?php echo htmlspecialchars($selectedEvent['event_name']); ?>" readonly>
@@ -109,10 +127,11 @@ if (!$selectedEvent) {
             </section>
 
             <section>
-              <h2>II. Event Program and Activities:</h2>
+            
               
               <!-- Display Agenda File -->
               <div class="form-col">
+              <h4>II. Event Program and Activities:</h4>
                   <label for="agenda_file">A. Agenda or Schedule:</label>
                   <?php if (!empty($selectedEvent['agenda_file'])): ?>
                       <p>Uploaded File: 
@@ -125,7 +144,7 @@ if (!$selectedEvent) {
                   <?php endif; ?>
               </div>
               
-              <div class="form-col">
+              <!-- <div class="form-col">
                 <label for="event_picture">B. Picture of the Event:</label>
                   <?php if (!empty($selectedEvent['event_picture'])): ?>
                       <p>Uploaded Image:</p>
@@ -134,31 +153,51 @@ if (!$selectedEvent) {
                   <?php else: ?>
                       <p>No image uploaded</p>
                   <?php endif; ?>
-              </div>
+              </div> -->
 
           </section>
 
 
             <section>
-                <h2>III. Safety and Security:</h2>
+                <h4>III. Safety and Security:</h5>
                 <div class="form-col">
-                    <label>Check the boxes below if applicable:</label>
                     <div class="checkbox-group">
-                        <input type="checkbox" id="cec_task_force" name="safety_check[]" value="CEC Task Force" 
-                            <?php echo strpos($selectedEvent['safety_check'], 'CEC Task Force') !== false ? 'checked disabled' : 'disabled'; ?>>
-                        <label for="cec_task_force">CEC Task Force</label>
-                        <input type="checkbox" id="ambulance" name="safety_check[]" value="AMBULANCE" 
-                            <?php echo strpos($selectedEvent['safety_check'], 'AMBULANCE') !== false ? 'checked disabled' : 'disabled'; ?>>
-                        <label for="ambulance">AMBULANCE</label>
-                        <input type="checkbox" id="others" name="safety_check[]" value="Others" disabled>
-                        <label for="others">Others:</label>
-                        <input type="text" id="other_safety" name="other_safety" readonly>
+                        <div class="group">
+                            
+                            <div class="group-check">
+                                <input type="checkbox" id="cec_task_force" name="safety_check[]" value="CEC Task Force" 
+                                <?php echo strpos($selectedEvent['safety_check'], 'CEC Task Force') !== false ? 'checked disabled' : 'disabled'; ?>>
+                            </div>
+                            <div class="group-name">
+                                <label for="cec_task_force">CEC Task Force</label>
+                            </div>
+                        </div>
+                        <div class="group">
+                            <div class="group-check">
+                                <input type="checkbox" id="ambulance" name="safety_check[]" value="AMBULANCE" 
+                                <?php echo strpos($selectedEvent['safety_check'], 'AMBULANCE') !== false ? 'checked disabled' : 'disabled'; ?>>
+                            </div>
+                            <div class="group-name">
+                                <label for="ambulance">AMBULANCE</label>
+                            </div>
+                        </div>
+                        <div class="group">
+                            
+                            <div class="group-check">
+                                <input type="checkbox" id="others" name="safety_check[]" value="Others" disabled>
+                            </div>
+                            <div class="group-name">
+                                <label for="others">Others:</label>
+                            </div>
+                        </div>
+
+
                     </div>
                 </div>
             </section>
 
             <section>
-              <h2>IV. Additional Comments or Attachments:</h2>
+              <h4>IV. Additional Comments or Attachments:</h4>
               <div class="form-col">
               <label for="additional_files">C. Additional Files:</label>
                 <?php if (!empty($selectedEvent['additional_files'])): ?>
@@ -185,12 +224,12 @@ if (!$selectedEvent) {
             </section>
 
             <div class="title-approval">
-                <h2>Approval Signatures:</h2>
+                <h4>Approval Signatures:</h4>
             </div> 
 
             <div class="approval-signature">
                 <div class="assistant">
-                    <p> ASSISTANT PRINCIPAL/DEAN</p>
+                    <p> ASSISTANT PRINCIPAL<span>/</span>DEAN</p>
                 </div>
                 <div class="approval-head1">
                     <div class="head1">
@@ -213,6 +252,7 @@ if (!$selectedEvent) {
                     </div>
                 </div>
             </div>
+            <button type="button" onclick="window.print()">Print</button>
         </div>
     </form>
 
