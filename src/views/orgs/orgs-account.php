@@ -17,7 +17,6 @@ $orgsData = new orgsData($conn, $organization_name);
 
 
 include './public/component/header.php';
-// Fetch organization data
 $query = "SELECT * FROM orgs_user";
 $stmt = $conn->prepare($query);
 $stmt->execute();
@@ -37,25 +36,34 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <table>
                         <thead>
                             <tr>
+                                <th>photos</th>
                                 <th>Name</th>
                                 <th>Position</th>
-                                <th>Course/Year</th>
+                                <th>Program/Year</th>
                                 <th>Email</th>
                                 <th>Phone Number</th>
                                 <th>Address</th>
+                                <th>action</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (count($members) > 0): ?>
                                 <?php foreach ($members as $member): ?>
                                     <tr>
+                                        <td class="member_img">
+                                            <img src="<?php 
+                                                $imageFile = !empty($member['image']) ? $member['image'] : 'default.png'; 
+                                                echo 'public/asset/img/memberUploads/' . basename($imageFile); 
+                                            ?>" 
+                                            alt="Member Image" >
+                                        </td>
                                         <td><?php echo htmlspecialchars($member['name']); ?></td>
                                         <td><?php echo htmlspecialchars($member['position']); ?></td>
-                                        <td><?php echo htmlspecialchars($member['course_year']); ?></td>
+                                        <td><?php echo htmlspecialchars($member['course']); ?> - <?php echo htmlspecialchars($member['year']); ?></td>
                                         <td><?php echo htmlspecialchars($member['email']); ?></td>
                                         <td><?php echo htmlspecialchars($member['phone_number']); ?></td>
                                         <td><?php echo htmlspecialchars($member['address']); ?></td>
-                                        
+                                        <td>view</td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>

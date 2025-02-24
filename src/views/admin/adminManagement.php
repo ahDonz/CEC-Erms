@@ -24,6 +24,7 @@ if (isset($_SESSION['message'])) {
     unset($_SESSION['message']);
     unset($_SESSION['message_type']);
 }
+
 ?>
 
 <?php if (isset($message)): ?>
@@ -77,16 +78,10 @@ if (isset($_SESSION['message'])) {
           
       </div>
         <div class="extension-management">
-            <!-- <div class="search-bar-container">
-                <select class="status-filter">
-                    <option value="all">All</option>
-                    <option value="approved">Approved</option>
-                    <option value="revised">Revised</option>
-                    <option value="pending">Pending</option>
-                </select>
-                <input type="text" class="search-bar" placeholder="Search...">
-                <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
-            </div> -->
+            <div class="search-bar-container">
+                <button>request Event</button>
+              
+            </div>
 
             <div class="tab-navigation">
                 <button class="tab-button active" onclick="openTab(event, 'all')">All</button>

@@ -1,2 +1,0 @@
-SET @count = 0;
-UPDATE users SET id = (@count := @count + 1);

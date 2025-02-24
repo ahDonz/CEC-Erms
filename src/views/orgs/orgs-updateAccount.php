@@ -12,21 +12,17 @@ if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SES
     exit();
 }
 
-$organization_name = $_SESSION['organization_name']; // Get organization name from session
+$organization_name = $_SESSION['organization_name']; 
 
-// Initialize the orgsData object
 $orgsData = new orgsData($conn, $organization_name);
 
-// Fetch the organization details
 $orgDetails = $orgsData->fetchOrganizationDetails($conn, $organization_name);
 
-// Update logic
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_SESSION['organization_name'])) {
     $organization_mission = trim($_POST['organization_mission']);
     $organization_vision = trim($_POST['organization_vision']);
     $organization_goal = trim($_POST['organization_goal']);
 
-    // Initialize the Process object only after getting the POST data
     $Process = new Process($conn, $organization_name, $organization_mission, $organization_vision, $organization_goal);
     try {
         $Process->updateOrganizationDetails($conn, $organization_name, $organization_mission, $organization_vision, $organization_goal);
@@ -40,44 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_SESSION['organization_name']
 include './public/component/header.php';
 
 ?>
-<?php if (!empty($error_message)): ?>
-    <div class="error" id="error-message"><?php echo $error_message; ?></div>
-<?php endif; ?>
 
-<?php if (!empty($success_message)): ?>
-    <div class="success" id="success-message">
-        <p><?php echo $success_message; ?></p>
-    </div>
-<?php endif; ?>
-<style>
-    
-.error {
-    color: #fff;
-    background-color: #d9534f; /* Red */
-    padding: 10px;
-    border-radius: 5px;
-    margin: 10px 0;
-    text-align: center;
-    font-weight: bold;
-    position: absolute;
-    top: 15px;
-    left: 34%;
-}
-
-.success {
-    color: #fff;
-    background-color: #5cb85c; /* Green */
-    padding: 10px;
-    border-radius: 5px;
-    margin: 10px 0;
-    text-align: center;
-    font-weight: bold;
-    position: absolute;
-    top: 15px;
-    left: 34%;
-}
-
-</style>
 
 <div class="admin_container">
     <?php include './public/includes/sideBar-orgs.php'; ?>
@@ -110,11 +69,6 @@ include './public/component/header.php';
                 </div>
             </form>
         </div>
-
-
-
-
-
 
 
         

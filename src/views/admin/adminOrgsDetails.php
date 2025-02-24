@@ -2,39 +2,64 @@
 include './src/path/database.php';
 include './src/controllers/OrgsData.php';
 
-// Start session to manage user data
 session_start();
 
-// Check if the user is logged in and has the correct role
 if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'admin' && $_SESSION['role'] !== 'super')) {
-  header("Location: router.php?page=login");
-  exit();
+    header("Location: router.php?page=login");
+    exit();
 }
 
-// Get the user's role
 $userRole = $_SESSION['role'];
-
-// Get the organization ID from the URL
 $orgId = isset($_GET['id']) ? $_GET['id'] : null;
 
-// Ensure the orgId is provided and valid
 if ($orgId === null) {
     echo "Organization ID not provided.";
     exit();
 }
 
 $orgDetails = new orgsDetails($conn);
-
-// Get the details of the organization by its ID
 $org = $orgDetails->getAccountOrgDetailsById($conn, $orgId);
 
-// If the organization data is empty, you can add a check to handle this
 if (!$org) {
     echo "Organization details not found.";
     exit();
 }
-?>
 
+// Handle Profile Update
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $name = $_POST['organization_name'];
+    $coordinator = $_POST['organization_coordinator'];
+    $email = $_POST['organization_email'];
+    $image = $_FILES['organization_image']['name'];
+
+    // Handle Image Upload
+    if (!empty($image)) {
+        $targetDir = "./public/asset/uploads/";
+        $targetFile = $targetDir . basename($_FILES["organization_image"]["name"]);
+        move_uploaded_file($_FILES["organization_image"]["tmp_name"], $targetFile);
+    } else {
+        $image = $org['img_org']; // Keep existing image if no new upload
+    }
+
+    // Update orgs_user table
+    $stmt1 = $conn->prepare("UPDATE orgs_user SET organization_name = ?, organization_coordinator = ?, organization_email = ?, img_org = ? WHERE id = ?");
+    $stmt2 = $conn->prepare("UPDATE event_organization SET organization_name = ? WHERE organization_name = ?");
+
+    $conn->beginTransaction();
+
+    try {
+        $stmt1->execute([$name, $coordinator, $email, $image, $orgId]);
+        $stmt2->execute([$name, $org['organization_name']]); // Update event_organization with new name
+
+        $conn->commit();
+        header("Location: router.php?page=orgsDetails&id=$orgId");
+        exit();
+    } catch (Exception $e) {
+        $conn->rollBack();
+        echo "Error updating profile: " . $e->getMessage();
+    }
+}
+?>
 
 
 <?php include  './public/component/header.php'?>
@@ -67,7 +92,7 @@ if (!$org) {
 
 
                                 </div>
-                                <!-- <button class="editProfile">edit profile</button> -->
+                                <button class="editProfile">edit profile</button>
                             </div>
 
                         </div>
@@ -75,29 +100,35 @@ if (!$org) {
                     <div class="orgs_msg">
                     <div class="orgs_profileDisplay" style="display: none;" >
                       <div class="profile-img">
-                        <img src="./public/asset//img//default.png" alt="">
+                    
                         </div>
-                        <div class="edit-profiles" >
-                            <form action="">
+                        <div class="edit-profiles">
+                        <button class="orgsDetails">back</button>
+
+                        <h2>Edit Organization Profile</h2>
+                        <form action="" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="id" value="<?php echo $orgId; ?>">
                             <div class="form-col">
-                                <label for="">name of coodinator</label>
-                                <input type="text">
+                                <label>Organization Name:</label>
+                                <input type="text" name="organization_name" value="<?php echo htmlspecialchars($org['organization_name']); ?>" required>
                             </div>
                             <div class="form-col">
-                                <label for="">name of coodinator</label>
-                                <input type="text">
+                                <label>Coordinator Name:</label>
+                                <input type="text" name="organization_coordinator" value="<?php echo htmlspecialchars($org['organization_coordinator']); ?>" required>
                             </div>
                             <div class="form-col">
-                                <label for="">name of coodinator</label>
-                                <input type="text">
+                                <label>Email:</label>
+                                <input type="email" name="organization_email" value="<?php echo htmlspecialchars($org['organization_email']); ?>" required>
                             </div>
                             <div class="form-col">
-                                <label for="">name of coodinator</label>
-                                <input type="text">
+                                <label>Image:</label>
+                                <input type="file" name="organization_image">
                             </div>
-                            <input type="submit">
-                            </form>
-                        </div>
+                          <div class="form-button">
+                          <button class="editButton" type="submit">Save Changes</button>
+                          </div>
+                        </form>
+                    </div>
                     </div>
                         <div class="mvg" >
                             <h3>mission</h3>
@@ -158,15 +189,4 @@ if (!$org) {
       </div>
       
   </div>
- <script>
-     const editProfile = document.querySelector('.editProfile');
-    const orgsDetails = document.querySelector('.mvg');
-    const profileDisplay = document.querySelector('.orgs_profileDisplay');
-
-    editProfile.addEventListener('click', () => {
-        if (orgsDetails) {
-            orgsDetails.remove(); // Removes the .orgs_msg container
-            profileDisplay.style.display = 'flex'; // Shows the new container
-        }
-    });
-</script>
+    <script src="./public/asset/js/function.js"></script>

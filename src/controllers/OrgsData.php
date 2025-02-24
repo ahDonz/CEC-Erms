@@ -149,7 +149,8 @@ function getMembersWithPosition( $conn , $organization_name) {
             m.id AS member_id, 
             m.name AS member_name, 
             m.position AS member_position, 
-            m.course_year, 
+            m.course, 
+            m.year, 
             m.email, 
             m.phone_number, 
             m.address, 
@@ -266,13 +267,13 @@ class orgsDetails  {
                 LEFT JOIN event_location el ON er.event_id = el.event_id
                 LEFT JOIN event_files ef ON er.event_id = ef.event_id
                 LEFT JOIN event_organization eo ON er.event_id = eo.event_id
-                LEFT JOIN orgs_user ou ON eo.organization_name = ou.organization_name";  // Joining on organization_name
+                LEFT JOIN orgs_user ou ON eo.organization_name = ou.organization_name"; 
     
         if ($role) {
             $sql .= " WHERE eo.role = :role";
         }
     
-        $sql .= " ORDER BY er.start_date DESC";  
+        $sql .= " ORDER BY er.event_id ";  
     
         // Prepare and execute the query
         $stmt = $conn->prepare($sql);

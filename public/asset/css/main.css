@@ -350,7 +350,6 @@ a{
     height: 76vh;
     margin-bottom: 2px;
     padding: 10px;
-    box-sizing: border-box;
     position: relative;
 
   }
@@ -361,13 +360,13 @@ a{
   }
   .search-bar-container {
     position: absolute;
-    right: 50px;
-    top: 10px;
+    right: 20px;
+    top: 15px;
     display: flex;
     align-items: center;
-    border: 2px solid #ddd;
+    /* border: 2px solid #ddd; */
     border-radius: 18px;
-    width: 500px;
+    width: 150px;
     background-color: #f8f8f8;
   }
 
@@ -1475,7 +1474,6 @@ a{
     height: 40vh;
     padding: 5px;
     font-size: 20px;
-    overflow-y: scroll;
     overflow-x: hidden;
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); 
@@ -1503,14 +1501,15 @@ a{
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 65px;
+    height: 63px;
     border-radius: 10px;
     border: var(--main-border);
     box-shadow: 2px 1px 2px gray;
     margin-top: 9px;    
     text-transform: capitalize;
     padding-left: 20px;
-    justify-content: space-between;
+    justify-content: start;
+    width: 90%;
  } 
 
 
@@ -1521,7 +1520,8 @@ a{
 
  .orgs-member .member-list .list img{
     width: 50px;
-    margin-left: 30px;
+    height: 50px;
+    object-fit: cover;
 
  }
 
@@ -1621,7 +1621,16 @@ a{
     overflow-y: scroll;
 }
 
-
+.orgs_account_extension .orgs-details .detail-table .member_img {
+    width: 44px;
+  
+}
+.orgs_account_extension .orgs-details .detail-table .member_img img{
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 5px;
+}
 .orgs_account_extension .orgs-details h3 {
     margin-bottom: 8px;
     text-align: left;
@@ -1634,7 +1643,6 @@ a{
   }
   
 .orgs_account_extension .orgs-details  th, td {
-    padding: 12px 5px;
     text-align: center;
     border: var(--main-border);
 
@@ -1645,6 +1653,7 @@ a{
     background-color: #007bff;
     color: white;
     text-align: left;
+
     
   }
   
@@ -1657,12 +1666,7 @@ a{
     background-color: #f1f1f1;
   }
   
-.orgs_account_extension .orgs-details td {
-    color: #312a2a;
-    max-height: 30px;
-    height: 30px;
-  }
-  
+
   
 .orgs_account_extension .orgs-details i{
     background-color:  black;
@@ -1704,7 +1708,19 @@ a{
 .add-user-form-container form .form-col {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 15px;
+}
+.add-user-form-container .form-row2 {
+    display: flex;
+    width: 100%;
+}
+.add-user-form-container .form-row2 .form-row-course select{
+    display: flex;
+    width: 325px;
+    margin-left: 10px;
+}
+.add-user-form-container .form-row2 .form-row-year select {
+    display: flex;
+    width: 145px;
 }
 
 .add-user-form-container form input , select  {
@@ -1712,7 +1728,6 @@ a{
     margin: 5px 10px;
     padding: 10px 5px;
     border: 1px solid #453a3a;
-    border-radius: 4px;
     transition: border-color 0.3s ease;
 }
 
@@ -1843,18 +1858,15 @@ a{
     display: flex;
     align-items: center;
     flex-direction: column;
-    border: var(--main-border);
     justify-content: space-between;
-    border-radius: 10px;
     
 }
 .orgs_account_extension .orgs-position .list-position .list {
     height: 50vh;
     width: 99%;
+    border: var(--main-border);
     overflow-x: hidden;
     overflow-y: scroll;
-    border-radius: 5px;
-    border: var(--main-border);
 }
 
 .orgs_account_extension .orgs-position .list-position .list::-webkit-scrollbar {
@@ -1875,7 +1887,8 @@ a{
 }
 
 .orgs_account_extension .orgs-position .list-position  .list p{
-    /* need style */
+     text-transform: capitalize;
+
 }
 
 .orgs_account_extension .orgs-position .list-position  .add-position{
@@ -1890,12 +1903,15 @@ a{
 
  .list-position .list .position-item{
     display: flex;
-    width: 100%;
+    width: 90%;
     justify-content: space-between;
-    background-color: white;
+    margin: 2px 0px 2px 10px;
 
 }
 
+.list-position .list .position-item p{
+    text-transform: capitalize;
+}
 
 
 .orgs_account_extension .orgs-position .table-position {
@@ -2420,6 +2436,7 @@ a{
 
 .admin_main .orgs_details_main .orgs_account .orgs_profile .profile-img img{
     width: 170px;
+    height:150px;
     border: var(--main-border);
     border-radius: 50%;
 }
@@ -2486,16 +2503,55 @@ a{
     border: var(--main-border)
 }
 .orgs_account .orgs_profileDisplay .edit-profiles{
-    border: var(--main-border);    
     width: 100%;
     height: 67vh;
     padding: 10px;
+    display: flex;
+    flex-direction: column;
 }
-.orgs_profileDisplay .edit-profiles input{
-    width: 75%;
-    height: 20px;
+.orgs_profileDisplay .edit-profiles form{
+    border: var(--main-border);
+    padding: 10px;
+    text-transform: capitalize;
+    margin: 15px 1px 4px 10px;
+}
+.orgs_profileDisplay .edit-profiles label{
+    display: block;
+    font-size: 14px;
+    color: gray;
+    margin-bottom: 5px;
+    margin-left: 5px;
 }
 
+.orgs_profileDisplay .edit-profiles .orgsDetails {
+    width: 80px;
+    border: var(--main-border);
+}
+.orgs_profileDisplay .edit-profiles input{
+    width: 90%;
+    padding: 10px;
+    border: none;
+    border-bottom: 1px solid gray;
+    outline: none;
+}
+.orgs_profileDisplay .edit-profiles form .form-button{
+    display: flex;
+    width: 100%;
+    justify-content: flex-end; 
+}
+
+.orgs_profileDisplay .edit-profiles form .form-button .editButton{
+    padding: 10px;
+    border-radius: 5px;
+    background-color: rgb(26, 129, 220);
+    margin: 10px 12px 1px 2px;
+    font-weight: bold;
+    font-size: 15px;
+    border: var(--gray-border);
+    color: white;
+
+
+}
 
 
 
@@ -2526,7 +2582,7 @@ a{
 }
 
 .admin_main .orgs_details_main .orgs_details  .orgs_header{
-    height: 26vh;
+    height: 28vh;
     flex-direction: column;
     display: flex;
     align-items: center;
@@ -2535,7 +2591,7 @@ a{
 .admin_main .orgs_details_main .orgs_details  .orgs_header h2{
     margin-top: 5px;
     height: 32px;
-    font-size: 26px;
+    font-size: 22px;
     font-size: bold;
     font-style: italic;
     text-align: center;
@@ -2545,7 +2601,9 @@ a{
 
 }
 .admin_main .orgs_details_main .orgs_details  .orgs_header img{
-    width: 120px;
+    width: 150px;
+    height: 120px;
+    margin-top: 10px;
 
 }
 

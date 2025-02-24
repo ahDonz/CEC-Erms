@@ -103,6 +103,14 @@ foreach ($events as $event) {
                     <?php if (!empty($members)): ?>
                         <?php foreach ($members as $member): ?>
                             <div class="list">
+                            <p >
+                                <img src="<?php 
+                                    $imageFile = !empty($member['image']) ? $member['image'] : 'default.png'; 
+                                    echo 'public/asset/img/memberUploads/' . basename($imageFile); 
+                                ?>" 
+                                alt="Member Image" >
+                            
+                            </p>
                                 <p><?php echo htmlspecialchars($member['name']); ?></p>
                                 <!-- <p><?php echo htmlspecialchars($member['position']); ?></p> -->
                             </div>

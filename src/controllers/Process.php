@@ -22,48 +22,60 @@ class Process {
 
         return null;  
     }
-
-    public function addMember($name, $position, $courseYear, $email, $phoneNumber, $address, $organizationName, $imagePath) {
-        $orgsId = $this->getOrgIdByName($organizationName);
+    public function addMember($name, $position, $course, $year, $email, $phoneNumber, $address, $organizationName, $imagePath) {
+        try {
+            // Validate required fields
+            if (empty($name) || empty($position) || empty($course) || empty($year) || empty($email) || empty($phoneNumber) || empty($address) || empty($organizationName)) {
+                return "Error: All fields are required.";
+            }
     
-        // Ensure the organization exists
-        if ($orgsId === null) {
-            return "Error: Organization does not exist.";
-        }
+            // Validate email format
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return "Error: Invalid email format.";
+            }
     
-        // Check if the email or name already exists
-        $checkQuery = "SELECT COUNT(*) FROM orgs_member WHERE email = :email OR name = :name";
-        $checkStmt = $this->conn->prepare($checkQuery);
-        $checkStmt->bindParam(':email', $email);
-        $checkStmt->bindParam(':name', $name);
-        $checkStmt->execute();
-        $count = $checkStmt->fetchColumn();
+            // Get organization ID
+            $orgsId = $this->getOrgIdByName($organizationName);
+            if ($orgsId === null) {
+                return "Error: Organization does not exist.";
+            }
     
-        if ($count > 0) {
-            return "Error: Email or name already exists.";
-        }
+            // Check if the email or name already exists
+            $checkQuery = "SELECT COUNT(*) FROM orgs_member WHERE email = :email OR name = :name";
+            $checkStmt = $this->conn->prepare($checkQuery);
+            $checkStmt->bindParam(':email', $email);
+            $checkStmt->bindParam(':name', $name);
+            $checkStmt->execute();
+            $count = $checkStmt->fetchColumn();
     
-        // Proceed with adding the member
-        $query = "INSERT INTO orgs_member (name, position, course_year, email, phone_number, address, image, orgs_id) 
-                  VALUES (:name, :position, :course_year, :email, :phone_number, :address, :image, :orgs_id)";
-        $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':name', $name);
-        $stmt->bindParam(':position', $position);
-        $stmt->bindParam(':course_year', $courseYear);
-        $stmt->bindParam(':email', $email);
-        $stmt->bindParam(':phone_number', $phoneNumber);
-        $stmt->bindParam(':address', $address);
-        $stmt->bindParam(':image', $imagePath);
-        $stmt->bindParam(':orgs_id', $orgsId);
+            if ($count > 0) {
+                return "Error: Email or name already exists.";
+            }
     
-        if ($stmt->execute()) {
-            return true;  
-        } else {
-            return "Error: Failed to add member.";
+            // Proceed with adding the member
+            $query = "INSERT INTO orgs_member (name, position, course, year, email, phone_number, address, image, orgs_id) 
+                      VALUES (:name, :position, :course, :year, :email, :phone_number, :address, :image, :orgs_id)";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bindParam(':name', $name);
+            $stmt->bindParam(':position', $position);
+            $stmt->bindParam(':course', $course);
+            $stmt->bindParam(':year', $year);
+            $stmt->bindParam(':email', $email);
+            $stmt->bindParam(':phone_number', $phoneNumber);
+            $stmt->bindParam(':address', $address);
+            $stmt->bindParam(':image', $imagePath);
+            $stmt->bindParam(':orgs_id', $orgsId);
+    
+            if ($stmt->execute()) {
+                return true;  
+            } else {
+                return "Error: Failed to add member.";
+            }
+        } catch (PDOException $e) {
+            return "Database Error: " . $e->getMessage();
         }
     }
-    
-
+        
 
     public function addPosition($positionName, $organizationName) {
         $orgsId = $this->getOrgIdByName($organizationName);

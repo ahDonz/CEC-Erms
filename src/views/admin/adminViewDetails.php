@@ -19,17 +19,36 @@ function hasConflict($conn, $building_name, $room_number, $date_start, $time_sta
                                 WHERE er.status = 'Approved' 
                                   AND el.building_name = ? 
                                   AND el.room_number = ? 
-                                  AND er.start_date = ?");
-        $stmt->bindValue(1, $building_name);
-        $stmt->bindValue(2, $room_number);
-        $stmt->bindValue(3, $date_start);
+                                  AND er.start_date = ?
+                                  AND (
+                                      (er.start_time < ? AND er.end_time > ?)  -- New event starts before and ends after the existing event
+                                      OR
+                                      (er.start_time > ? AND er.start_time < ?)  -- New event starts during the existing event's time
+                                      OR
+                                      (er.end_time > ? AND er.end_time < ?)    -- New event ends during the existing event's time
+                                  )");
+
+        // Bind values
+        $stmt->bindValue(1, $building_name);   // Building name
+        $stmt->bindValue(2, $room_number);     // Room number
+        $stmt->bindValue(3, $date_start);      // Start date
+        $stmt->bindValue(4, $time_start);      // New event start time
+        $stmt->bindValue(5, $time_end);        // New event end time
+        $stmt->bindValue(6, $time_start);      // New event start time
+        $stmt->bindValue(7, $time_end);        // New event end time
+        $stmt->bindValue(8, $time_start);      // New event start time
+        $stmt->bindValue(9, $time_end);        // New event end time
+
         $stmt->execute();
-        
+
+        // Return all conflicting events
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $e) {
         die('Error checking conflicts: ' . $e->getMessage());
     }
 }
+
+
 
 $eventDetails = [];
 if (isset($_GET['event_id'])) {
@@ -107,7 +126,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 function sendNotification($organizationName, $notificationMessage) {
     echo "Sending notification to {$organizationName}: {$notificationMessage}";
 }
+
 ?>
+<?php if ($message): ?>
+    <div id="alertMessage" class="alert <?php echo $messageType; ?>">
+        <?php echo htmlspecialchars($message); ?>
+    </div>
+<?php endif; ?>
 
 
 <?php include './public/component/header.php'; ?>
@@ -143,37 +168,39 @@ function sendNotification($organizationName, $notificationMessage) {
                         </div>
 
                         <h3>B. Proposed Date and Time:</h3>
-                        <div class="form-col2">
-                            <div class="form-row">
-                                <label for="start_date">Start Date:</label>
-                                <input type="date" id="start_date" name="start_date" value="<?php echo $eventDetails['start_date']; ?>" readonly>
+                            <div class="form-col2">
+                                <div class="form-row">
+                                    <label for="start_date">Start Date:</label>
+                                    <input type="date" id="start_date" name="date_start" value="<?php echo $eventDetails['start_date']; ?>" readonly>
+                                </div>
+                                <div class="form-row">
+                                    <label for="end_date">End Date:</label>
+                                    <input type="date" id="end_date" name="end_date" value="<?php echo $eventDetails['end_date']; ?>" readonly>
+                                </div>
                             </div>
-                            <div class="form-row">
-                                <label for="end_date">End Date:</label>
-                                <input type="date" id="end_date" name="end_date" value="<?php echo $eventDetails['end_date']; ?>" readonly>
+                            <div class="form-col2">
+                                <div class="form-row">
+                                    <label for="start_time">Start Time:</label>
+                                    <input type="time" id="start_time" name="time_start" value="<?php echo $eventDetails['start_time']; ?>" readonly>
+                                </div>
+                                <div class="form-row">
+                                    <label for="end_time">End Time:</label>
+                                    <input type="time" id="end_time" name="end_time" value="<?php echo $eventDetails['end_time']; ?>" readonly>
+                                </div>
                             </div>
-                        </div>
-                        <div class="form-col2">
-                            <div class="form-row">
-                                <label for="start_time">Start Time:</label>
-                                <input type="time" id="start_time" name="start_time" value="<?php echo $eventDetails['start_time']; ?>" readonly>
+
+                            <h3>C. Location/Venue</h3>
+                            <div class="form-col2">
+                                <div class="form-row">
+                                    <label for="building">Building:</label>
+                                    <input type="text" id="building" name="building_name" value="<?php echo htmlspecialchars($eventDetails['building_name']); ?>" readonly>
+                                </div>
+                                <div class="form-row">
+                                    <label for="room">Room:</label>
+                                    <input type="text" id="room" name="room_number" value="<?php echo htmlspecialchars($eventDetails['room_number']); ?>" readonly>
+                                </div>
                             </div>
-                            <div class="form-row">
-                                <label for="end_time">End Time:</label>
-                                <input type="time" id="end_time" name="end_time" value="<?php echo $eventDetails['end_time']; ?>" readonly>
-                            </div>
-                        </div>
-                        <h3>C. Location/Venue</h3>
-                        <div class="form-col2">
-                            <div class="form-row">
-                                <label for="building">Building:</label>
-                                <input type="text" id="building" name="building" value="<?php echo htmlspecialchars($eventDetails['building_name']); ?>" readonly>
-                            </div>
-                            <div class="form-row">
-                                <label for="room">Room:</label>
-                                <input type="text" id="room" name="room" value="<?php echo htmlspecialchars($eventDetails['room_number']); ?>" readonly>
-                            </div>
-                        </div>
+
                         <div class="form-col">
                             <label for="event_description">D. Purpose/Description of the Event:</label>
                             <textarea id="event_description" name="event_description" rows="4" readonly><?php echo htmlspecialchars($eventDetails['event_description']); ?></textarea>
@@ -333,4 +360,12 @@ function sendNotification($organizationName, $notificationMessage) {
         var commentText = document.getElementById('commentText').value;
         document.getElementById('commentInput').value = commentText;
     };
+    window.onload = function() {
+        var alertMessage = document.getElementById('alertMessage');
+        if (alertMessage) {
+            setTimeout(function() {
+                alertMessage.style.display = 'none';  // Hide the alert after 3 seconds
+            }, 3000);  // 3000 milliseconds = 3 seconds
+        }
+    }
 </script>

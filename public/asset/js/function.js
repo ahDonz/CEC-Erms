@@ -147,3 +147,21 @@ function initializeOrganizationClicks() {
 initializeTabs();
 initializeOrganizationClicks();
 
+
+const editProfile = document.querySelector('.editProfile');
+     const orgsDetails = document.querySelector('.mvg');
+     const button = document.querySelector('.orgsDetails');
+     
+    const profileDisplay = document.querySelector('.orgs_profileDisplay');
+
+    editProfile.addEventListener('click', () => {
+        if (orgsDetails) {
+            orgsDetails.style.display='none'; 
+            profileDisplay.style.display = 'flex';
+        
+        }
+    });
+    button.addEventListener('click', () => {
+    orgsDetails.style.display = 'block'; 
+    profileDisplay.style.display = 'none'; 
+});

@@ -5,6 +5,7 @@ require_once './src/controllers/Process.php';
 
 session_start();
 
+// Redirect unauthorized users
 if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'orgs' && $_SESSION['role'] !== 'dept')) {
     header("Location: router.php?page=login");
     exit();
@@ -15,51 +16,58 @@ $organization_name = $_SESSION['organization_name'];
 $orgsData = new orgsData($conn, $organization_name);  
 $data = $orgsData->getOrganizationAndMembers();
 
+// Handle possible errors in fetching data
 if (isset($data['error'])) {
-    echo "Error: " . $data['error'];
-} else {
-    $organization = $data['organization'];
-    $members = $data['members'];
-}
+    die("Error: " . $data['error']);
+} 
 
+$organization = $data['organization'];
+$members = $data['members'];
 $positions = $orgsData->getpositionOrgs();
 
 include './public/component/header.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = $_POST['name'];
-    $position = $_POST['position'];
-    $courseYear = $_POST['course_year'];
-    $email = $_POST['email'];
-    $phoneNumber = $_POST['phone_number'];
-    $address = $_POST['address'];
+    $name = htmlspecialchars($_POST['name']);
+    $position = htmlspecialchars($_POST['position']);
+    $program = htmlspecialchars($_POST['program']);
+    $year = htmlspecialchars($_POST['year']);  
+    $email = htmlspecialchars($_POST['email']);
+    $phoneNumber = htmlspecialchars($_POST['phone_number']);
+    $address = htmlspecialchars($_POST['address']);
     $organizationName = $_SESSION['organization_name'] ?? null;
     $error_message = '';
+    $imageFileName = "default.png"; // Default image
 
-    // Image handling
-    $imagePath = null;
+    // Handle image upload
     if (isset($_FILES['img']) && $_FILES['img']['error'] === UPLOAD_ERR_OK) {
-        $targetDir = "./public/asset/img/";
-        $imagePath = $targetDir . basename($_FILES['img']['name']);
-        
-        // Check image file type and size
+        $targetDir = "./public/asset/img/memberUploads/";
+        $fileTmpPath = $_FILES['img']['tmp_name'];
+        $fileName = basename($_FILES['img']['name']);
+        $fileSize = $_FILES['img']['size'];
+        $fileType = mime_content_type($fileTmpPath);
         $allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
-        $fileType = mime_content_type($_FILES['img']['tmp_name']);
+
         if (!in_array($fileType, $allowedTypes)) {
             $error_message = "Invalid image type. Only JPEG, PNG, and GIF are allowed.";
-        } elseif ($_FILES['img']['size'] > 5000000) { // Max size 5MB
-            $error_message = "Image size exceeds the limit of 5MB.";
+        } elseif ($fileSize > 5000000) { // Max 5MB
+            $error_message = "Image size exceeds the 5MB limit.";
         } else {
-            move_uploaded_file($_FILES['img']['tmp_name'], $imagePath);
+            $fileExt = pathinfo($fileName, PATHINFO_EXTENSION);
+            $uniqueFileName = uniqid('img_', true) . '.' . $fileExt;
+            $imageFileName = $uniqueFileName;
+            $imagePath = $targetDir . $uniqueFileName;
+
+            if (!move_uploaded_file($fileTmpPath, $imagePath)) {
+                $error_message = "Error uploading the file.";
+            }
         }
-    } else {
-        $imagePath = 'uploads/default.png';
     }
 
     if (!$error_message && $organizationName) {
         $memberProcess = new Process($conn);
-        if ($memberProcess->addMember($name, $position, $courseYear, $email, $phoneNumber, $address, $organizationName, $imagePath)) {
-            $success_message = "Member added successfully!";
+        if ($memberProcess->addMember($name, $position, $program, $year, $email, $phoneNumber, $address, $organizationName, $imageFileName)) {
+            $_SESSION['success_message'] = "Member added successfully!";
             header("Location: router.php?page=Account");
             exit();
         } else {
@@ -69,16 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error_message = "Organization name not found in session.";
     }
 }
-?>
-        <?php if (!empty($error_message)): ?>
-            <div class="error" id="error-message"><?php echo $error_message; ?></div>
-        <?php endif; ?>
 
-        <?php if (!empty($success_message)): ?>
-            <div class="success" id="success-message">
-                <p><?php echo $success_message; ?></p>
-            </div>
-        <?php endif; ?>
+?>
 
 
 <div class="admin_container">
@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="addMember-Container">
             <div class="add-user-form-container" >
                 <h3>Add New Member</h3>
-                <form action="" method="POST"    >
+                <form action="" method="POST" enctype="multipart/form-data">
                     <div class="form-col">
                         <div class="form-row">
                             <label for="name">Name:</label>
@@ -118,9 +118,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <div class="form-col">
                         <div class="form-row2">
-                            <label for="course_year">Course/Year:</label>
-                            <input type="text" name="course_year" required><br>
+                        <div class="form-row-course">
+                                <label for="program">Program:</label>
+                                <select name="program" id="program" required onchange="updateYearOptions()">
+                                    <option value="" disabled selected>Select Major/Program</option>
+                                    <optgroup label="College Courses">
+                                        <option value="BSIT">BSIT (Information Technology)</option>
+                                        <option value="BEED">BEED (Elementary Education)</option>
+                                        <option value="BSED">BSED (Secondary Education)</option>
+                                        <option value="BSHM">BSHM (Hospitality Management)</option>
+                                        <option value="BSTM">BSTM (Tourism Management)</option>
+                                        <option value="BSCRIM">BSCRIM (Criminology)</option>
+                                    </optgroup>
+                                    <optgroup label="Senior High School Strands">
+                                        <option value="HUMSS">HUMSS (Humanities & Social Sciences)</option>
+                                        <option value="STEM">STEM (Science, Technology, Engineering, Mathematics)</option>
+                                        <option value="ABM">ABM (Accountancy, Business, and Management)</option>
+                                        <option value="GAS">GAS (General Academic Strand)</option>
+                                        
+                                    </optgroup>
+                                </select>
+                            </div>        
+
+                            <div class="form-row-year">
+                                <label for="year">Year Level:</label>
+                                <select name="year" id="year" required>
+                                    <option value="">Select Year Level</option>
+                                </select>
+                            </div>
+                            
                         </div>
+
                         <div class="form-row">
                             <label for="email">Email:</label>
                             <input type="email" name="email" required><br>
@@ -136,10 +164,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <input type="text" name="address" required><br>
                         </div>
                     </div>
-                    <!-- <div class="form-col">
+                    <div class="form-col">
                         <label for="img">Image:</label>
                         <input type="file" name="img" accept="image/*"><br>
-                    </div> -->
+                    </div>
                     <div class="btn">
                         <button type="submit">Add Member</button>
                         <button type="button" onclick="location.href='router.php?page=Account'">Cancel</button>
@@ -150,3 +178,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
     </div>
 </div>
+
+<script>
+    function updateYearOptions() {
+    const program = document.getElementById("program").value;
+    const yearSelect = document.getElementById("year");
+    
+    yearSelect.innerHTML = "";
+
+    if (program === "HUMSS" || program === "STEM" || program === "ABM" || program === 'GAS') {
+        yearSelect.innerHTML += '<option value="11">Grade 11</option>';
+        yearSelect.innerHTML += '<option value="12">Grade 12</option>';
+    } else {
+        yearSelect.innerHTML += '<option value="1">1st Year</option>';
+        yearSelect.innerHTML += '<option value="2">2nd Year</option>';
+        yearSelect.innerHTML += '<option value="3">3rd Year</option>';
+        yearSelect.innerHTML += '<option value="4">4th Year</option>';
+    }
+}
+</script>
