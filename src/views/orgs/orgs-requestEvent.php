@@ -12,6 +12,7 @@ include './src/controllers/OrgsData.php';
 
 $orgsData = new orgsData($conn , $organization_name);
 $eventRequests = $orgsData->fetchEventRequests($conn , $organization_name);
+$totals = $orgsData->getTotalStatusOrganization($conn , $organization_name);
 ?>
 
 <?php include  './public/component/header.php' ?>
@@ -19,8 +20,33 @@ $eventRequests = $orgsData->fetchEventRequests($conn , $organization_name);
     <?php include './public/includes/sideBar-orgs.php' ?>
     <div class="orgs_main">
         <div class="orgs-event-extension">
+            <div class="counter-management">
+            <h2>Event Management</h2>
+                <div class="managements">
+                    <div class="manage">
+                    <i class="fa-solid fa-calendar-week"></i>
+                        <div class="manages">
+                            <h2>All Event Requested</h2>
+                            <p><?php echo htmlspecialchars($totals['all']); ?> </p>
+                        </div>
+                    </div>
+                    <div class="manage">
+                    <i class="fa-solid fa-check-to-slot"></i>
+                        <div class="manages">
+                            <h2>Approved Events</h2>
+                            <p><?php echo htmlspecialchars($totals['Approved']); ?> </p>
+                        </div>
+                    </div>
+                    <div class="manage">
+                    <i class="fa-solid fa-filter-circle-xmark"></i>
+                        <div class="manages">
+                            <h2>Revised Events</h2>
+                            <p><?php echo htmlspecialchars($totals['Revised']); ?> </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="event-management">
-                <h2>Event Management</h2>
                 <a href="router.php?page=addRequest">
                     <button><i class="fas fa-plus-circle"></i> Request Event</button>
                 </a>

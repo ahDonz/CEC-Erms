@@ -169,10 +169,10 @@ include './public/component/header.php';
                                         <td><?php echo htmlspecialchars($member['name']); ?></td> <!-- Using sanitized data -->
                                         <td><?php echo htmlspecialchars($member['position']); ?></td> <!-- Using sanitized data -->
                                         <td><?php echo htmlspecialchars($member['email']); ?></td> <!-- Using sanitized data -->
-                                        <td>
+                                        <td class="positionBtn">
                                             <form method="POST" action="" style="display:inline;">
                                                 <input type="hidden" name="member_id" value="<?php echo $member['id']; ?>">
-                                                <button type="submit" class="delete-btn"><i class="fas fa-trash-alt"></i> Delete</button> <!-- Delete button -->
+                                                <button type="submit" class="delete-btn"><i class="fas fa-trash-alt"></i> </button> <!-- Delete button -->
                                             </form>
                                         </td>
                                     </tr>

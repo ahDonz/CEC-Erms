@@ -1924,14 +1924,13 @@ a{
 
 .table-position table {
     width: 100%;
-    text-transform: capitalize;
     border-spacing: 0;
 }
 
 .table-position table th {
     padding: 12px;
     text-align: left;
-    background-color: #b3cef0;
+    background-color: #3455d9;
     border: var(--gray-border);
     font-weight: bold;
 }
@@ -1960,7 +1959,10 @@ a{
 }
 
 
-
+.table-position .positionBtn  {
+    width: 60px;
+}
+    
 
 
 .add-position .addPositionBtn {
@@ -2022,10 +2024,9 @@ a{
 .orgs_main .orgs-event-extension{
     border: 1px solid rgb(217, 215, 215);
     width: 100%;
-    height: 98vh;
+    height: 95vh;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     border-radius: 10px;
     box-shadow: 1px 5px 6cap rgb(51, 44, 44);
     align-items: center;
@@ -2033,17 +2034,59 @@ a{
     
 }
 
+
 .orgs-event-extension .event-management{
-    height: 12vh;
+    height: 5vh;
     border-radius: 10px;
     display: flex;
-    align-items: end;
-    justify-content: space-between;
     font-size: 25px;
     text-transform: capitalize;
+    justify-content: flex-end;
     width: 93%;
+    
+}
+
+.orgs-event-extension  .counter-management{
+    width: 100%;
+    height: 20vh;
+    border: var(--main-border);
+    justify-content: space-between;
+    display: flex;
+    flex-direction: column; 
+    font-size: 15px;
+}
+.orgs-event-extension .counter-management .managements{
+    border: var(--main-border);
+    display: flex;
+    width: 94%;
+    margin: 2px auto;
+    height: 15vh;
+    justify-content: space-around;
+    align-items: center;
+}
+.orgs-event-extension .counter-management .managements .manage{
+    width: 180px;
+    display: flex;
+    align-items: center;
+    height: 70px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    
+}
+.orgs-event-extension .counter-management .managements .manage i{
+    font-size: 25px;
+    color: rgb(43, 204, 185);
+    margin: auto 12px;
+    background-color: rgb(198, 248, 241);
+    padding: 8px;
+}
+.orgs-event-extension .counter-management .managements .manage .manages{
+    font-size: 8px;
+    width: 120px;
 
 }
+
+
 .orgs-event-extension .event-management button{
     padding:10px 20px ;
     color: white;
@@ -2061,9 +2104,10 @@ a{
 }
 
 .orgs-event-extension .request-table{
-    border: var(--main-border);
-    height: 85vh;
-    width: 100%;
+    border: 2px solid gray;
+    box-shadow: 2px 1px 2px gray;
+    height: 80vh;
+    width: 98%;
     border-radius: 10px;
     margin: 5px 15px;
     display: flex;
@@ -2075,11 +2119,9 @@ a{
 .orgs-event-extension .request-table .event-table {
     margin-top: 10px;
     width: 98%;
-    height: 70vh;
-    overflow-x: auto;  /* Ensures horizontal scroll when table is too wide */
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Subtle shadow for better contrast */
-    border-radius: 8px; /* Rounded corners for a more modern look */
-    background-color: #ffffff; /* White background to keep it clean */
+    overflow-x: auto;  
+    border-radius: 2px;
+    background-color: #ffffff; 
 }
 
 .orgs-event-extension .request-table .event-table table {
@@ -2091,7 +2133,7 @@ a{
 .orgs-event-extension .request-table .event-table td {
     padding: 12px 15px;
     text-align: left;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid #534848;
 }
 
 .orgs-event-extension .request-table .event-table thead {

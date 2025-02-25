@@ -43,7 +43,7 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <th>Email</th>
                                 <th>Phone Number</th>
                                 <th>Address</th>
-                                <th>action</th>
+                                <!-- <th>action</th> -->
                             </tr>
                         </thead>
                         <tbody>
@@ -63,7 +63,7 @@ $organizations = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <td><?php echo htmlspecialchars($member['email']); ?></td>
                                         <td><?php echo htmlspecialchars($member['phone_number']); ?></td>
                                         <td><?php echo htmlspecialchars($member['address']); ?></td>
-                                        <td>view</td>
+                                        <!-- <td>view</td> -->
                                     </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>

@@ -79,7 +79,7 @@ if (isset($_SESSION['message'])) {
       </div>
         <div class="extension-management">
             <div class="search-bar-container">
-                <button>request Event</button>
+                <!-- <button>request Event</button> -->
               
             </div>
 

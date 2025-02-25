@@ -167,18 +167,53 @@ function getMembersWithPosition( $conn , $organization_name) {
     
     // Prepare the statement
     $stmt = $conn->prepare($query);
-    
-    // Bind the session organization name to the prepared statement
     $stmt->bindParam(':organization_name', $organization_name, PDO::PARAM_STR);
-    
-    // Execute the query
     $stmt->execute();
-    
-    // Fetch and return the results
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
+function getTotalStatusOrganization($conn, $organization_name) {
+    $statuses = ['Approved', 'Revised'];
+    $totals = [];
 
+    $stmt = $conn->prepare("SELECT event_id FROM event_organization WHERE organization_name = ?");
+    $stmt->execute([$organization_name]);
+    $event_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (empty($event_ids)) {
+        return ['error' => 'No events found for this organization'];
+    }
+
+    $event_id_placeholders = implode(',', array_fill(0, count($event_ids), '?'));
+
+    foreach ($statuses as $status) {
+        $stmt = $conn->prepare("
+            SELECT COUNT(*) AS total 
+            FROM event_request 
+            WHERE status = ? AND event_id IN ($event_id_placeholders)
+        ");
+        $stmt->execute(array_merge([$status], $event_ids));
+        $result = $stmt->fetch();
+        $totals[$status] = $result['total'] ?? 0;
+    }
+
+    $stmt = $conn->prepare("
+        SELECT COUNT(*) AS total 
+        FROM event_request 
+        WHERE event_id IN ($event_id_placeholders)
+    ");
+    $stmt->execute($event_ids);
+    $result = $stmt->fetch();
+    $totals['all'] = $result['total'] ?? 0;
+
+    $stmt = $conn->prepare("
+        SELECT * FROM event_request 
+        WHERE event_id IN ($event_id_placeholders)
+    ");
+    $stmt->execute($event_ids);
+    $totals['events'] = $stmt->fetchAll(PDO::FETCH_ASSOC); 
+    return $totals;
+}
 
 
 
@@ -231,7 +266,6 @@ class orgsDetails  {
             $totals[$status] = $result['total'] ?? 0;
         }
     
-        // Get the total number of all events
         $stmt = $conn->prepare("SELECT COUNT(*) AS total FROM event_request");
         $stmt->execute();
         $result = $stmt->fetch();
