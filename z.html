@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    h2>Esports Officers Registration</h2>
+    <form action="register.php" method="POST">
+        <input type="text" name="name" placeholder="Full Name" required><br>
+        <input type="email" name="email" placeholder="Email Address" required><br>
+        <input type="text" name="contact" placeholder="Contact Number" required><br>
+        
+        <select name="position" required>
+            <option value="">Select Position</option>
+            <option value="Team Manager">Team Manager</option>
+            <option value="MLBB Game Analyst">MLBB Game Analyst</option>
+            <option value="VALORANT Game Analyst">VALORANT Game Analyst</option>
+            <option value="Social Media Manager">Social Media Manager</option>
+            <option value="Outsourcer MLBB">Outsourcer MLBB</option>
+            <option value="Outsourcer VALORANT">Outsourcer VALORANT</option>
+            <option value="Team Captain MLBB">Team Captain MLBB</option>
+            <option value="Team Captain VALORANT">Team Captain VALORANT</option>
+        </select><br>
+
+        <textarea name="reason" placeholder="Why do you want to apply?" required></textarea><br>
+        <textarea name="skills" placeholder="What skills or experience do you have?" required></textarea><br>
+        <textarea name="contribution" placeholder="How will you contribute to the team?" required></textarea><br>
+
+        <button type="submit">Register</button>
+    </form>
+</body>
+</html>

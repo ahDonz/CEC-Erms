@@ -2324,6 +2324,8 @@ a{
     overflow-x: hidden;
     max-width: 860px;
     width: 100%;
+    padding: 10px;
+    border: 2px solid #e3dbdb;
 }
 
 .orgs-formRequest .form-container .logo-request{
@@ -2867,4 +2869,54 @@ a{
     font-size: 16px;
 }
 
+/* Ensure .equipment-list is inside .form-container */
+.orgs-formRequest .form-container  .form-col  .form-col .equipment-list {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 600px; /* Adjust width as needed */
+}
 
+.orgs-formRequest .form-container  .form-col .equipment-list ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* 3 to 4 columns */
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.orgs-formRequest .form-container  .form-col .equipment-list li {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: white;
+    padding: 12px;
+    border-radius: 5px;
+    box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.orgs-formRequest .form-container  .form-col .equipment-list li:hover {
+    background: #e9ecef;
+}
+
+.orgs-formRequest .form-container  .form-col .equipment-name {
+    font-weight: bold;
+    color: #333;
+}
+
+.orgs-formRequest .form-container  .form-col .equipment-quantity {
+    font-size: 14px;
+    color: #555;
+}
+
+.orgs-formRequest .form-container  .form-col .no-equipment {
+    text-align: center;
+    font-style: italic;
+    color: #777;
+}

@@ -385,26 +385,38 @@ class orgsDetails  {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
     function fetchEventDetailsById($conn, $eventId) {
-        // SQL to fetch event details by event_id
-        $sql = "SELECT 
-                    er.event_id, er.event_name, er.start_date, er.end_date, er.rationale , er.objectives ,
-                    er.start_time, er.end_time, er.event_description, er.status, er.expected_participants,er.revision_comment,
-                    el.building_name, el.room_number, el.specific_location, 
-                    ef.safety_check, ef.additional_files, ef.agenda_file, 
-                    eo.organization_name, eo.role  
-                FROM event_request er
-                LEFT JOIN event_location el ON er.event_id = el.event_id
-                LEFT JOIN event_files ef ON er.event_id = ef.event_id
-                LEFT JOIN event_organization eo ON er.event_id = eo.event_id
-                WHERE er.event_id = :event_id";  // Filter by event_id
+        // Fetch event details (without equipment_request)
+        $sqlEvent = "SELECT 
+                        er.event_id, er.event_name, er.start_date, er.end_date, er.rationale, er.objectives,
+                        er.start_time, er.end_time, er.event_description, er.status, er.expected_participants, er.revision_comment,
+                        el.building_name, el.room_number, el.specific_location, 
+                        ef.safety_check, ef.additional_files, ef.agenda_file, 
+                        eo.organization_name, eo.role
+                    FROM event_request er
+                    LEFT JOIN event_location el ON er.event_id = el.event_id
+                    LEFT JOIN event_files ef ON er.event_id = ef.event_id
+                    LEFT JOIN event_organization eo ON er.event_id = eo.event_id
+                    WHERE er.event_id = :event_id";  
     
-        // Prepare and execute the query
-        $stmt = $conn->prepare($sql);
-        $stmt->bindParam(':event_id', $eventId, PDO::PARAM_INT);
-        $stmt->execute();
+        $stmtEvent = $conn->prepare($sqlEvent);
+        $stmtEvent->bindParam(':event_id', $eventId, PDO::PARAM_INT);
+        $stmtEvent->execute();
+        $eventDetails = $stmtEvent->fetch(PDO::FETCH_ASSOC); // Single row
     
-        // Fetch the event details for the specific event
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        // Fetch multiple equipment details
+        $sqlEquipment = "SELECT equipment_name, requested_quantity , equipment_id
+                         FROM equipment_request 
+                         WHERE event_id = :event_id";
+        
+        $stmtEquipment = $conn->prepare($sqlEquipment);
+        $stmtEquipment->bindParam(':event_id', $eventId, PDO::PARAM_INT);
+        $stmtEquipment->execute();
+        $equipments = $stmtEquipment->fetchAll(PDO::FETCH_ASSOC); // Multiple rows
+    
+        // Combine event details with equipment details
+        $eventDetails['equipments'] = $equipments;
+    
+        return $eventDetails;
     }
     
     

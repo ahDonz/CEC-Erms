@@ -3,7 +3,6 @@ include './src/path/database.php';
 include './src/controllers/OrgsData.php';
 session_start();
 
-// Check if the user is logged in and has the correct role
 if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'admin' && $_SESSION['role'] !== 'super')) {
     header("Location: router.php?page=login");
     exit();
@@ -13,42 +12,54 @@ $orgDetails = new orgsDetails($conn);
 
 function hasConflict($conn, $building_name, $room_number, $date_start, $time_start, $time_end) {
     try {
-        $stmt = $conn->prepare("SELECT er.event_id, er.event_name, er.start_time, er.end_time
-                                FROM event_request er
+        $stmt = $conn->prepare("SELECT er.event_id FROM event_request er
                                 LEFT JOIN event_location el ON er.event_id = el.event_id
                                 WHERE er.status = 'Approved' 
                                   AND el.building_name = ? 
                                   AND el.room_number = ? 
                                   AND er.start_date = ?
                                   AND (
-                                      (er.start_time < ? AND er.end_time > ?)  -- New event starts before and ends after the existing event
-                                      OR
-                                      (er.start_time > ? AND er.start_time < ?)  -- New event starts during the existing event's time
-                                      OR
-                                      (er.end_time > ? AND er.end_time < ?)    -- New event ends during the existing event's time
+                                      (er.start_time < ? AND er.end_time > ?)  
+                                      OR (er.start_time >= ? AND er.start_time < ?)  
+                                      OR (er.end_time > ? AND er.end_time <= ?)    
                                   )");
 
-        // Bind values
-        $stmt->bindValue(1, $building_name);   // Building name
-        $stmt->bindValue(2, $room_number);     // Room number
-        $stmt->bindValue(3, $date_start);      // Start date
-        $stmt->bindValue(4, $time_start);      // New event start time
-        $stmt->bindValue(5, $time_end);        // New event end time
-        $stmt->bindValue(6, $time_start);      // New event start time
-        $stmt->bindValue(7, $time_end);        // New event end time
-        $stmt->bindValue(8, $time_start);      // New event start time
-        $stmt->bindValue(9, $time_end);        // New event end time
-
-        $stmt->execute();
-
-        // Return all conflicting events
+        $stmt->execute([$building_name, $room_number, $date_start, $time_start, $time_end, $time_start, $time_end, $time_start, $time_end]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $e) {
         die('Error checking conflicts: ' . $e->getMessage());
     }
 }
 
+function checkEquipmentAvailability($conn, $equipments) {
+    $unavailableEquipments = [];
+    foreach ($equipments as $equipment) {
+        $stmt = $conn->prepare("SELECT quantity, name FROM event_equipments WHERE id = ?");
+        $stmt->execute([$equipment['equipment_id']]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if ($result === false || $result['quantity'] < $equipment['requested_quantity']) {
+            $unavailableEquipments[] = $result['name'] ?? 'Unknown Equipment';
+        }
+    }
+    return $unavailableEquipments;
+}
 
+function deductEquipmentStock($conn, $equipments) {
+    foreach ($equipments as $equipment) {
+        $stmt = $conn->prepare("UPDATE event_equipments SET quantity = quantity - ? WHERE id = ?");
+        $stmt->execute([$equipment['requested_quantity'], $equipment['equipment_id']]);
+
+        $stmt = $conn->prepare("SELECT quantity FROM event_equipments WHERE id = ?");
+        $stmt->execute([$equipment['equipment_id']]);
+        $remaining_quantity = $stmt->fetchColumn();
+
+        if ($remaining_quantity !== false && $remaining_quantity == 0) {
+            $stmt = $conn->prepare("UPDATE event_equipments SET status = 'Unavailable' WHERE id = ?");
+            $stmt->execute([$equipment['equipment_id']]);
+        }
+    }
+}
 
 $eventDetails = [];
 if (isset($_GET['event_id'])) {
@@ -56,63 +67,60 @@ if (isset($_GET['event_id'])) {
     $eventDetails = $orgDetails->fetchEventDetailsById($conn, $eventId);
 }
 
-$organizationName = isset($eventDetails['organization_name']) ? $eventDetails['organization_name'] : '';
-
-
+$organizationName = $eventDetails['organization_name'] ?? '';
 $message = '';
 $messageType = '';
 
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $event_id = $_POST['event_id'];
-    $building_name = isset($_POST['building_name']) ? $_POST['building_name'] : '';
-    $room_number = isset($_POST['room_number']) ? $_POST['room_number'] : '';
-    $date_start = isset($_POST['date_start']) ? $_POST['date_start'] : '';
-    $time_start = isset($_POST['time_start']) ? $_POST['time_start'] : '';
-    $time_end = isset($_POST['end_time']) ? $_POST['end_time'] : '';
+    $building_name = $_POST['building_name'] ?? '';
+    $room_number = $_POST['room_number'] ?? '';
+    $date_start = $_POST['date_start'] ?? '';
+    $time_start = $_POST['time_start'] ?? '';
+    $time_end = $_POST['end_time'] ?? '';
     $status = $_POST['action'];
-    $comment = isset($_POST['comment']) ? $_POST['comment'] : ''; 
+    $comment = $_POST['comment'] ?? '';
+    $equipments = $eventDetails['equipments'] ?? [];
 
     try {
         if ($status === 'approve') {
             $conflicting_events = hasConflict($conn, $building_name, $room_number, $date_start, $time_start, $time_end);
-            if (empty($conflicting_events)) {
+            $unavailableEquipments = checkEquipmentAvailability($conn, $equipments);
+
+            if (empty($conflicting_events) && empty($unavailableEquipments)) {
                 $stmt = $conn->prepare("UPDATE event_request SET status = 'Approved' WHERE event_id = ?");
-                $stmt->bindValue(1, $event_id);
-                $stmt->execute();
+                $stmt->execute([$event_id]);
+
+                deductEquipmentStock($conn, $equipments);
+
                 $message = 'Event has been successfully approved!';
                 $messageType = 'success';
 
-                if ($organizationName === 'Some Organization') {
-                    $notificationMessage = "Your event '{$eventDetails['event_name']}' has been approved.";
-                    sendNotification($organizationName, $notificationMessage);
+                if ($organizationName) {
+                    sendNotification($organizationName, "Your event '{$eventDetails['event_name']}' has been approved.");
                 }
 
                 header("Location: router.php?page=adminManagement");
                 exit();
             } else {
-                $conflictMessage = 'Scheduling conflict detected with the following events: ';
-                foreach ($conflicting_events as $conflict) {
-                    $conflictMessage .= 'Event ID: ' . htmlspecialchars($conflict['event_id']) . ' (Event Name: ' . htmlspecialchars($conflict['event_name']) . '), ';
+                $message = 'Approval failed!';
+                if (!empty($conflicting_events)) {
+                    $message .= ' Scheduling conflict with another event.';
                 }
-                $conflictMessage = rtrim($conflictMessage, ', ');
-                $message = $conflictMessage;
+                if (!empty($unavailableEquipments)) {
+                    $message .= ' Not enough equipment available: ' . implode(", ", $unavailableEquipments) . '.';
+                }
                 $messageType = 'error';
             }
         } elseif ($status === 'revise') {
-         
             $stmt = $conn->prepare("UPDATE event_request SET status = 'Revised', revision_comment = ? WHERE event_id = ?");
-            $stmt->bindValue(1, $comment);
-            $stmt->bindValue(2, $event_id);
-            $stmt->execute();
-            $message = 'Event status has been successfully revised with your comment.';
-            if ($organizationName === 'Some Organization') {
-                $notificationMessage = "Your event '{$eventDetails['event_name']}' has been revised: {$comment}.";
-
-                sendNotification($organizationName, $notificationMessage);
-            }
-
+            $stmt->execute([$comment, $event_id]);
+            $message = 'Event status has been successfully revised.';
             $messageType = 'success';
+
+            if ($organizationName) {
+                sendNotification($organizationName, "Your event '{$eventDetails['event_name']}' has been revised: {$comment}.");
+            }
 
             header("Location: router.php?page=adminManagement");
             exit();
@@ -126,13 +134,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 function sendNotification($organizationName, $notificationMessage) {
     echo "Sending notification to {$organizationName}: {$notificationMessage}";
 }
-
 ?>
+
+
 <?php if ($message): ?>
     <div id="alertMessage" class="alert <?php echo $messageType; ?>">
         <?php echo htmlspecialchars($message); ?>
     </div>
 <?php endif; ?>
+
+
+
+
+<?php if ($message): ?>
+    <div id="alertMessage" class="alert <?php echo $messageType; ?>">
+        <?php echo htmlspecialchars($message); ?>
+    </div>
+<?php endif; ?>
+
 
 
 <?php include './public/component/header.php'; ?>
@@ -215,10 +234,30 @@ function sendNotification($organizationName, $notificationMessage) {
                         </div>
                     </section>
 
+                        <div class="form-col">
+                            <label for="equipments">Select Equipment</label>
+                            <div class="equipment-list">
+                                <ul>
+                                    <?php if (!empty($eventDetails['equipments'])): ?>
+                                        <?php foreach ($eventDetails['equipments'] as $index => $equipment): ?>
+                                            <li>
+                                                <span class="equipment-name"><?= htmlspecialchars($equipment['equipment_name']) ?></span>
+                                                <span class="equipment-quantity">Quantity: <?= htmlspecialchars($equipment['requested_quantity']) ?></span>
+
+                                                <input type="hidden" name="equipments[<?= $index ?>][id]" value="<?= htmlspecialchars($equipment['equipment_id']) ?>">
+                                                <input type="hidden" name="equipments[<?= $index ?>][quantity]" value="<?= htmlspecialchars($equipment['requested_quantity']) ?>">
+                                            </li>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <li class="no-equipment">No equipment requested for this event.</li>
+                                    <?php endif; ?>
+                                </ul>
+                            </div>
+                        </div>
+
+
                     <section>
-                    
                         
-                        <!-- Display Agenda File -->
                         <div class="form-col">
                         <h4>II. Event Program and Activities:</h4>
                             <label for="agenda_file">A. Agenda or Schedule:</label>

@@ -150,16 +150,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $success_message = "Event added successfully!";
 }
 
+if (!empty($_POST['equipments'])) {
+    $get_equipment_id_query = "SELECT id FROM event_equipments WHERE name = :equipment_name";
+    $stmt_get_equipment_id = $conn->prepare($get_equipment_id_query);
+
+    $insert_equipment_query = "INSERT INTO equipment_request (event_id, equipment_id, equipment_name, requested_quantity) 
+                               VALUES (:event_id, :equipment_id, :equipment_name, 1)";
+    $stmt_equipment = $conn->prepare($insert_equipment_query);
+
+    foreach ($_POST['equipments'] as $equipment_name) {
+        $stmt_get_equipment_id->bindParam(':equipment_name', $equipment_name);
+        $stmt_get_equipment_id->execute();
+        $equipment = $stmt_get_equipment_id->fetch(PDO::FETCH_ASSOC);
+
+        if ($equipment) {
+            $equipment_id = $equipment['id'];
+
+            $stmt_equipment->bindParam(':event_id', $event_id);
+            $stmt_equipment->bindParam(':equipment_id', $equipment_id);
+            $stmt_equipment->bindParam(':equipment_name', $equipment_name);
+            $stmt_equipment->execute();
+        }
+    }
+}
+
+
 $query = "SELECT building_name, building_code FROM Buildings";
 $stmt = $conn->prepare($query);
 $stmt->execute();
 $buildings = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$equipmentSql = "SELECT name FROM event_equipments WHERE status = 'Available'";
+$equipments = $conn->query($equipmentSql);
 
 $orgsData = new orgsData($conn, $organization_name);
 $events = $orgsData->fetchEventRequests($conn, $organization_name);
 $calendarEvents = $orgsData->getCalendarEvents($conn);
 ?>
-
+    
 
 <?php include './public/component/header.php'; ?>
 <div class="admin_container">
@@ -258,15 +285,30 @@ $calendarEvents = $orgsData->getCalendarEvents($conn);
                             <label for="event_description">D. Purpose/Description of the Event:</label>
                             <textarea id="event_description" name="event_description" rows="4" required></textarea>
                         </div>
-                        <div class="form-col">
-                            <label for="expected_participants">E. Expected Number of Participants:</label>
-                            <input type="number" id="expected_participants" name="expected_participants" required>
-                        </div>
-                        
-                        <div class="form-col">
+                        <div class="form-col2">
+                            <div class="form-row">
                             <label for="specific_location">F. Specific Room or Area (optional):</label>
                             <input type="text" id="specific_location" name="specific_location">
+                            </div>
+                            <div class="form-row">
+                            <label for="expected_participants">E. Expected Number of Participants:</label>
+                            <input type="number" id="expected_participants" name="expected_participants" required>
+                            </div>        
                         </div>
+                        <div class="form-col">
+                            <label for="equipments">Select equipment</label>
+                            <select name="equipments[]" id="equipments" multiple>
+                                <?php
+                                if (!empty($equipments)) {
+                                    foreach ($equipments as $row) {
+                                        echo "<option value='" . htmlspecialchars($row['name']) . "'>" . htmlspecialchars($row['name']) . "</option>";
+                                    }
+                                }
+                                ?>
+                            </select>
+                        </div>
+
+
                     </section>
                     <section>
                         <h2>II. Event Program and Activities:</h2>
@@ -310,7 +352,10 @@ $calendarEvents = $orgsData->getCalendarEvents($conn);
     </div>
 </div>
 
+
+<script src="https://cdn.jsdelivr.net/gh/habibmhamadi/multi-select-tag@3.1.0/dist/js/multi-select-tag.js"></script>
 <script>
+        new MultiSelectTag('equipments')
    document.getElementById("building").addEventListener("change", function() {
     let buildingCode = this.value;
     let buildingName = this.options[this.selectedIndex].text;  // Get the building name from the selected option
