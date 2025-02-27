@@ -41,8 +41,17 @@ class UserAuth {
                         }
                         break;
 
-                    case 'admin':
-                        header("Location: router.php?page=admin");
+                        case 'admin':
+                            // Check if the admin has an associated organization
+                            $stmtOrg = $this->conn->prepare("SELECT organization_name FROM orgs_user WHERE id = ?");
+                            $stmtOrg->execute([$user['org_id']]);
+                            $organization = $stmtOrg->fetch();
+                        
+                            // Set organization name, default to "Sas" if not found
+                            $_SESSION['organization_name'] = $organization['organization_name'] ?? "Sas";
+                            $_SESSION['organization_id'] = $user['org_id'] ?? null;
+                        
+                            header("Location: router.php?page=admin");
                         break;
 
                     case 'super':

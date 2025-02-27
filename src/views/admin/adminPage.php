@@ -11,6 +11,7 @@ if (!isset($_SESSION['account_email']) || ($_SESSION['role'] !== 'admin' && $_SE
   exit();
 }
 
+
 $userRole = $_SESSION['role'];
 $query = "SELECT ou.*, ca.role
           FROM orgs_user ou

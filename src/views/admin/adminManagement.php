@@ -79,7 +79,10 @@ if (isset($_SESSION['message'])) {
       </div>
         <div class="extension-management">
             <div class="search-bar-container">
-                <button>request Event</button>
+            <?php if ($_SESSION['role'] === 'admin'): ?>
+                <button onclick="location.href='?page=addRequestAdmin'">Request Event</button>
+            <?php endif; ?>
+
               
             </div>
 
