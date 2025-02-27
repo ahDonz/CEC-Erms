@@ -10,7 +10,7 @@ $organization_name = $_SESSION['organization_name'];
 
 include './src/controllers/OrgsData.php';
 
-$orgsData = new orgsData($conn, $organization_name);
+$orgsData = new orgsData($conn, organizationName: $organization_name);
 $eventRequests = $orgsData->fetchEventRequests($conn, $organization_name);
 
 $event_id = isset($_GET['id']) ? $_GET['id'] : null;
@@ -124,12 +124,28 @@ if (!$selectedEvent) {
                             <label for="specific_location">F. Specific Room or Area (optional):</label>
                             <input type="text" id="specific_location" name="specific_location" value="<?php echo htmlspecialchars($selectedEvent['specific_location']); ?>" readonly>
                         </div>
-                    </section>
+                        <div class="form-col">
+                            <label for="equipments">Select Equipment</label>
+                            <div class="equipment-list">
+                                <ul>
+                                    <?php if (!empty($selectedEvent['equipments'])): ?>
+                                        <?php foreach ($selectedEvent['equipments'] as $index => $equipment): ?>
+                                            <li>
+                                                <span class="equipment-name"><?= htmlspecialchars($equipment['equipment_name']) ?></span>
+                                                <span class="equipment-quantity">Quantity: <?= htmlspecialchars($equipment['requested_quantity']) ?></span>
 
+                                                <input type="hidden" name="equipments[<?= $index ?>][id]" value="<?= htmlspecialchars($equipment['equipment_id']) ?>">
+                                                <input type="hidden" name="equipments[<?= $index ?>][quantity]" value="<?= htmlspecialchars($equipment['requested_quantity']) ?>">
+                                            </li>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <li class="no-equipment">No equipment requested for this event.</li>
+                                    <?php endif; ?>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
                     <section>
-                    
-                        
-                        <!-- Display Agenda File -->
                         <div class="form-col">
                         <h4>II. Event Program and Activities:</h4>
                             <label for="agenda_file">A. Agenda or Schedule:</label>

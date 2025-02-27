@@ -308,7 +308,6 @@ $calendarEvents = $orgsData->getCalendarEvents($conn);
                             </select>
                         </div>
 
-
                     </section>
                     <section>
                         <h2>II. Event Program and Activities:</h2>

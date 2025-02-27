@@ -84,26 +84,71 @@ class orgsData {
         $sql = "SELECT 
                     er.event_id, er.event_name, er.start_date, er.end_date, 
                     er.start_time, er.end_time, er.event_description, er.status,
-                    er.expected_participants, er.revision_comment, er.rationale , er.objectives,
+                    er.expected_participants, er.revision_comment, er.rationale, er.objectives,
                     el.building_name, el.room_number, el.specific_location, 
-                    ef.safety_check, ef.additional_files, ef.agenda_file,  ef.event_picture,
-                    eo.organization_name, eo.role  
+                    ef.safety_check, ef.additional_files, ef.agenda_file, ef.event_picture,
+                    eo.organization_name, eo.role,  
+                    eq.equipment_name, eq.requested_quantity, eq.equipment_id
                 FROM event_request er
                 LEFT JOIN event_location el ON er.event_id = el.event_id
                 LEFT JOIN event_files ef ON er.event_id = ef.event_id
                 LEFT JOIN event_organization eo ON er.event_id = eo.event_id
+                LEFT JOIN equipment_request eq ON er.event_id = eq.event_id
                 WHERE eo.organization_name = :organization_name
                 ORDER BY er.event_id DESC";  
     
         $stmt = $conn->prepare($sql);
-        
         $stmt->bindParam(':organization_name', $organization_name, PDO::PARAM_STR);
-        
         $stmt->execute();
-        
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+        $events = []; // Store structured event data
+    
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $event_id = $row['event_id'];
+    
+            // If event is not added yet, initialize it
+            if (!isset($events[$event_id])) {
+                $events[$event_id] = [
+                    'event_id' => $row['event_id'],
+                    'event_name' => $row['event_name'],
+                    'start_date' => $row['start_date'],
+                    'end_date' => $row['end_date'],
+                    'start_time' => $row['start_time'],
+                    'end_time' => $row['end_time'],
+                    'event_description' => $row['event_description'],
+                    'status' => $row['status'],
+                    'expected_participants' => $row['expected_participants'],
+                    'revision_comment' => $row['revision_comment'],
+                    'rationale' => $row['rationale'],
+                    'objectives' => $row['objectives'],
+                    'building_name' => $row['building_name'],
+                    'room_number' => $row['room_number'],
+                    'specific_location' => $row['specific_location'],
+                    'safety_check' => $row['safety_check'],
+                    'additional_files' => $row['additional_files'],
+                    'agenda_file' => $row['agenda_file'],
+                    'event_picture' => $row['event_picture'],
+                    'organization_name' => $row['organization_name'],
+                    'role' => $row['role'],
+                    'equipments' => [] // Initialize as an empty array
+                ];
+            }
+    
+            // Add equipment only if it exists
+            if (!empty($row['equipment_id'])) {
+                $events[$event_id]['equipments'][] = [
+                    'equipment_name' => $row['equipment_name'],
+                    'requested_quantity' => $row['requested_quantity'],
+                    'equipment_id' => $row['equipment_id']
+                ];
+            }
+        }
+    
+        return array_values($events); // Reset keys for JSON encoding
     }
+    
 
+    
     function fetchOrganizationDetails($conn, $organization_name) {
         $sql = "SELECT 
                     id, organization_name, organization_coordinator, 
@@ -171,17 +216,16 @@ function getMembersWithPosition( $conn , $organization_name) {
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
-
 function getTotalStatusOrganization($conn, $organization_name) {
     $statuses = ['Approved', 'Revised'];
-    $totals = [];
+    $totals = ['Approved' => 0, 'Revised' => 0, 'all' => 0, 'events' => []];
 
     $stmt = $conn->prepare("SELECT event_id FROM event_organization WHERE organization_name = ?");
     $stmt->execute([$organization_name]);
     $event_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
     if (empty($event_ids)) {
-        return ['error' => 'No events found for this organization'];
+        return $totals; // Return default values instead of an error
     }
 
     $event_id_placeholders = implode(',', array_fill(0, count($event_ids), '?'));
@@ -212,6 +256,7 @@ function getTotalStatusOrganization($conn, $organization_name) {
     ");
     $stmt->execute($event_ids);
     $totals['events'] = $stmt->fetchAll(PDO::FETCH_ASSOC); 
+
     return $totals;
 }
 
@@ -385,7 +430,6 @@ class orgsDetails  {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
     function fetchEventDetailsById($conn, $eventId) {
-        // Fetch event details (without equipment_request)
         $sqlEvent = "SELECT 
                         er.event_id, er.event_name, er.start_date, er.end_date, er.rationale, er.objectives,
                         er.start_time, er.end_time, er.event_description, er.status, er.expected_participants, er.revision_comment,
@@ -401,9 +445,8 @@ class orgsDetails  {
         $stmtEvent = $conn->prepare($sqlEvent);
         $stmtEvent->bindParam(':event_id', $eventId, PDO::PARAM_INT);
         $stmtEvent->execute();
-        $eventDetails = $stmtEvent->fetch(PDO::FETCH_ASSOC); // Single row
+        $eventDetails = $stmtEvent->fetch(PDO::FETCH_ASSOC); 
     
-        // Fetch multiple equipment details
         $sqlEquipment = "SELECT equipment_name, requested_quantity , equipment_id
                          FROM equipment_request 
                          WHERE event_id = :event_id";
@@ -411,9 +454,8 @@ class orgsDetails  {
         $stmtEquipment = $conn->prepare($sqlEquipment);
         $stmtEquipment->bindParam(':event_id', $eventId, PDO::PARAM_INT);
         $stmtEquipment->execute();
-        $equipments = $stmtEquipment->fetchAll(PDO::FETCH_ASSOC); // Multiple rows
+        $equipments = $stmtEquipment->fetchAll(PDO::FETCH_ASSOC); 
     
-        // Combine event details with equipment details
         $eventDetails['equipments'] = $equipments;
     
         return $eventDetails;

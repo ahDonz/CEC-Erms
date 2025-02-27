@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Feb 22, 2025 at 07:09 AM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.0.30
+-- Generation Time: Feb 26, 2025 at 08:28 AM
+-- Server version: 10.4.28-MariaDB
+-- PHP Version: 8.2.4
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -106,6 +106,63 @@ INSERT INTO `cec_account` (`id`, `account_username`, `account_email`, `account_p
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `equipment_request`
+--
+
+CREATE TABLE `equipment_request` (
+  `id` int(11) NOT NULL,
+  `event_id` int(11) DEFAULT NULL,
+  `equipment_id` int(11) DEFAULT NULL,
+  `equipment_name` text NOT NULL,
+  `requested_quantity` int(11) DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `event_equipments`
+--
+
+CREATE TABLE `event_equipments` (
+  `id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `quantity` int(11) NOT NULL DEFAULT 0,
+  `status` enum('Available','Unavailable') GENERATED ALWAYS AS (case when `quantity` > 0 then 'Available' else 'Unavailable' end) STORED
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `event_equipments`
+--
+
+INSERT INTO `event_equipments` (`id`, `name`, `quantity`) VALUES
+(1, 'Medals/Certificates', 0),
+(2, 'Tables', 3),
+(3, 'Chairs', 8),
+(4, 'Podium or Lectern', 3),
+(5, 'Microphones and PA System', 8),
+(6, 'Projector and Screen', 10),
+(7, 'Laptop or Computer', 10),
+(8, 'Whiteboard or Chalkboard', 5),
+(9, 'Decorations', 20),
+(10, 'Signage', 15),
+(11, 'Stage', 3),
+(12, 'Lighting', 10),
+(13, 'Extension Cords and Power Strips', 30),
+(14, 'First Aid Kit', 5),
+(15, 'Safety Barriers or Cones', 20),
+(16, 'Name Tags or Badges', 500),
+(17, 'Tents or Canopies', 10),
+(18, 'Catering Equipment', 10),
+(19, 'Sound and Music Equipment', 5),
+(20, 'Photography and Videography Equipment', 8),
+(21, 'Event Programs or Brochures', 10),
+(22, 'Raffle or Auction Equipment', 3),
+(23, 'Barricades', 15),
+(24, 'Stage Platforms', 5);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `event_files`
 --
 
@@ -117,26 +174,6 @@ CREATE TABLE `event_files` (
   `agenda_file` varchar(255) DEFAULT NULL,
   `event_picture` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `event_files`
---
-
-INSERT INTO `event_files` (`file_id`, `event_id`, `safety_check`, `additional_files`, `agenda_file`, `event_picture`) VALUES
-(10, 10, 0, NULL, NULL, ''),
-(11, 11, 5, NULL, NULL, ''),
-(12, 12, 0, NULL, NULL, ''),
-(13, 13, 123, NULL, NULL, ''),
-(14, 14, 0, NULL, NULL, ''),
-(15, 15, NULL, NULL, NULL, NULL),
-(16, 16, NULL, NULL, 'public/asset/fileUploads/474994024_635917435620235_5670856787459615272_n.jpg', NULL),
-(17, 17, NULL, NULL, 'public/asset/fileUploads/474994024_635917435620235_5670856787459615272_n.jpg', NULL),
-(18, 18, NULL, NULL, 'public/asset/fileUploads/474994024_635917435620235_5670856787459615272_n.jpg', 'public/asset/fileUploads/474994024_635917435620235_5670856787459615272_n.jpg'),
-(19, 19, NULL, NULL, '474994024_635917435620235_5670856787459615272_n.jpg', '1000050838.jpg'),
-(20, 20, NULL, NULL, 'default.png', 'logocec.JPG'),
-(21, 21, 0, 'logoForm.png', 'default.png', 'logocec.JPG'),
-(22, 22, 0, 'logoForm.png', 'default.png', 'logocec.JPG'),
-(23, 23, NULL, NULL, 'taskforce.jpg', 'atalaya.jpg');
 
 -- --------------------------------------------------------
 
@@ -152,26 +189,6 @@ CREATE TABLE `event_location` (
   `specific_location` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `event_location`
---
-
-INSERT INTO `event_location` (`location_id`, `event_id`, `building_name`, `room_number`, `specific_location`) VALUES
-(10, 10, 'Kinder Building', '201', '15'),
-(11, 11, 'Elementary Building', '204', '12'),
-(12, 12, 'High School Building', '201', '123'),
-(13, 13, 'ANNEX Building', '201', '123'),
-(14, 14, 'High School Building', '303', '123'),
-(15, 15, 'High School Building', '202', NULL),
-(16, 16, 'High School Building', '303', 'AS'),
-(17, 17, 'High School Building', '302', '21'),
-(18, 18, 'High School Building', '302', '123'),
-(19, 19, 'ANNEX Building', '201', '121'),
-(20, 20, 'High School Building', '201', '12'),
-(21, 21, 'High School Building', '201', '12321'),
-(22, 22, 'Elementary Building', '204', 'SDKASLD'),
-(23, 23, 'Elementary Building', '204', 'rally2');
-
 -- --------------------------------------------------------
 
 --
@@ -184,26 +201,6 @@ CREATE TABLE `event_organization` (
   `role` varchar(100) DEFAULT NULL,
   `organization_name` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `event_organization`
---
-
-INSERT INTO `event_organization` (`org_id`, `event_id`, `role`, `organization_name`) VALUES
-(10, 10, 'orgs', 'Atalaya Republication'),
-(11, 11, 'orgs', 'Obon de Tentro Chorale'),
-(12, 12, 'orgs', 'Task-Force'),
-(13, 13, 'orgs', 'Kahayag Dance Company'),
-(14, 14, 'orgs', 'Atalaya Republication'),
-(15, 15, 'orgs', 'Atalaya Republication'),
-(16, 16, 'orgs', 'Atalaya Republication'),
-(17, 17, 'orgs', 'Atalaya Republication'),
-(18, 18, 'orgs', 'Atalaya Republication'),
-(19, 19, 'orgs', 'Atalaya Republication'),
-(20, 20, 'orgs', 'Atalaya Republication'),
-(21, 21, 'orgs', 'Atalaya Republication'),
-(22, 22, 'orgs', 'Atalaya Republication'),
-(23, 23, 'orgs', 'Atalaya Republication');
 
 -- --------------------------------------------------------
 
@@ -227,26 +224,6 @@ CREATE TABLE `event_request` (
   `revision_comment` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `event_request`
---
-
-INSERT INTO `event_request` (`event_id`, `event_name`, `start_date`, `end_date`, `start_time`, `end_time`, `rationale`, `objectives`, `event_description`, `expected_participants`, `created_at`, `status`, `revision_comment`) VALUES
-(10, 'photo booth', '2025-03-11', '2025-03-15', '08:23:00', '17:30:00', '', '', '123', 12, '2025-02-02 13:53:10', 'Pending', ''),
-(11, 'singing', '2025-12-15', '2025-12-17', '07:00:00', '12:00:00', '', '', '123', 23, '2025-02-02 14:54:58', 'Pending', ''),
-(12, 'prison break', '2025-11-21', '2025-11-25', '09:00:00', '10:30:00', '', '', '123', 123, '2025-02-02 15:04:35', 'Pending', ''),
-(13, 'dance party', '2025-05-24', '2025-06-12', '08:00:00', '10:00:00', '', '', '123', 123, '2025-02-02 15:07:10', 'Pending', ''),
-(14, '1213', '2025-12-31', '2025-12-31', '07:31:00', '12:31:00', '', '', '213', 23, '2025-02-03 05:58:25', 'Pending', ''),
-(15, 'ad', '2025-02-25', '2025-02-26', '09:00:00', '10:00:00', 'asd', 'ad', 'weqw', 21, '2025-02-20 14:41:44', 'Pending', ''),
-(16, 'TEST1', '2025-02-25', '2025-02-25', '08:09:00', '12:00:00', 'TEST1', 'TEST1', 'TEST1', 21, '2025-02-20 14:47:22', 'Pending', ''),
-(17, 'TEST2', '2025-02-25', '2025-02-25', '09:09:00', '10:09:00', 'TEST2', 'TEST2', 'TEST2', 21, '2025-02-20 14:50:39', 'Pending', ''),
-(18, 'test3', '2025-02-25', '2025-02-25', '14:00:00', '16:00:00', 'test', '3', '123', 123, '2025-02-20 14:52:45', 'Pending', ''),
-(19, 'test4', '2025-02-25', '2025-02-25', '08:00:00', '09:00:00', 'test4', 'test4', 'asdasd', 112, '2025-02-20 14:58:42', 'Pending', ''),
-(20, 'test5', '2025-02-25', '2025-02-25', '10:00:00', '12:00:00', 'test5', 'test5', 'ewe', 21, '2025-02-20 15:03:55', 'Pending', ''),
-(21, 'test 6', '2025-02-25', '2025-02-26', '13:00:00', '14:00:00', 'test6', 'test 6', 'sd', 123, '2025-02-20 15:12:15', 'Pending', ''),
-(22, 'RALLY', '2025-02-25', '2025-02-25', '08:00:00', '09:00:00', 'RALY', 'TWO', 'ASDLASKLDAKL', 21, '2025-02-22 05:07:09', 'Pending', ''),
-(23, 'rally2', '2025-02-28', '2025-02-28', '08:00:00', '09:00:00', 'rally2', 'rally2', 'arally2', 21, '2025-02-22 05:57:23', 'Pending', '');
-
 -- --------------------------------------------------------
 
 --
@@ -257,27 +234,14 @@ CREATE TABLE `orgs_member` (
   `id` int(11) NOT NULL,
   `name` varchar(255) NOT NULL,
   `position` varchar(255) NOT NULL,
-  `course_year` varchar(50) DEFAULT NULL,
+  `course` varchar(50) DEFAULT NULL,
+  `year` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
   `phone_number` varchar(20) DEFAULT NULL,
   `address` text DEFAULT NULL,
   `image` varchar(255) DEFAULT NULL,
   `orgs_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `orgs_member`
---
-
-INSERT INTO `orgs_member` (`id`, `name`, `position`, `course_year`, `email`, `phone_number`, `address`, `image`, `orgs_id`) VALUES
-(1, 'asd', '123', '123', 'atalaya@gmail.com', '123', '123', 'uploads/default.png', 1),
-(2, 'asd', 'seas', '123', 'asdsd@gmaol.cpom', 'asdas', 'asdsadas', 'uploads/default.png', 4),
-(3, '123', 'asd13', '123', 'asd@asd', 'asd', 'asd', 'uploads/default.png', 4),
-(5, 'asd', 'writer', '123', '123@gasd', '123', '123', 'uploads/default.png', 1),
-(7, 'Bornaga  Cheinvirlie Rose C.', 'Dance Captain', 'bstm 4', 'rose@gmail.com', '09123123', 'cebu', 'uploads/default.png', 2),
-(8, 'Batidor , Christian Ray', 'Dance Captain', 'Beed', 'christain@gmail.com', '09212841', 'cebu', 'uploads/default.png', 2),
-(9, 'jason', 'PRINTER', 'bsit 4', 'jason@gmail.com', '0912312', 'tisa', 'uploads/default.png', 1),
-(10, 'cristine jean colina', 'journalist', 'bsed 4', 'colina@gmal.com', '09123123', 'tejero atbang sapa', 'uploads/default.png', 1);
 
 -- --------------------------------------------------------
 
@@ -298,9 +262,7 @@ CREATE TABLE `orgs_position` (
 INSERT INTO `orgs_position` (`position_id`, `organization_id`, `position_name`) VALUES
 (4, 4, 'seas'),
 (5, 4, 'asd13'),
-(7, 2, 'Dance Captain'),
-(8, 1, 'Writer'),
-(9, 1, 'journalist');
+(7, 2, 'Dance Captain');
 
 -- --------------------------------------------------------
 
@@ -440,6 +402,20 @@ ALTER TABLE `cec_account`
 ALTER TABLE `cec_account` ADD FULLTEXT KEY `account_username` (`account_username`,`account_email`);
 
 --
+-- Indexes for table `equipment_request`
+--
+ALTER TABLE `equipment_request`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `event_id` (`event_id`),
+  ADD KEY `equipment_id` (`equipment_id`);
+
+--
+-- Indexes for table `event_equipments`
+--
+ALTER TABLE `event_equipments`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `event_files`
 --
 ALTER TABLE `event_files`
@@ -518,40 +494,52 @@ ALTER TABLE `cec_account`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
 
 --
+-- AUTO_INCREMENT for table `equipment_request`
+--
+ALTER TABLE `equipment_request`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+
+--
+-- AUTO_INCREMENT for table `event_equipments`
+--
+ALTER TABLE `event_equipments`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
+
+--
 -- AUTO_INCREMENT for table `event_files`
 --
 ALTER TABLE `event_files`
-  MODIFY `file_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `file_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
 
 --
 -- AUTO_INCREMENT for table `event_location`
 --
 ALTER TABLE `event_location`
-  MODIFY `location_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `location_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT for table `event_organization`
 --
 ALTER TABLE `event_organization`
-  MODIFY `org_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `org_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
 
 --
 -- AUTO_INCREMENT for table `event_request`
 --
 ALTER TABLE `event_request`
-  MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT for table `orgs_member`
 --
 ALTER TABLE `orgs_member`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `orgs_position`
 --
 ALTER TABLE `orgs_position`
-  MODIFY `position_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `position_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `orgs_user`
@@ -568,6 +556,13 @@ ALTER TABLE `rooms`
 --
 -- Constraints for dumped tables
 --
+
+--
+-- Constraints for table `equipment_request`
+--
+ALTER TABLE `equipment_request`
+  ADD CONSTRAINT `equipment_request_ibfk_1` FOREIGN KEY (`event_id`) REFERENCES `event_request` (`event_id`),
+  ADD CONSTRAINT `equipment_request_ibfk_2` FOREIGN KEY (`equipment_id`) REFERENCES `event_equipments` (`id`);
 
 --
 -- Constraints for table `event_files`
@@ -591,7 +586,7 @@ ALTER TABLE `event_organization`
 -- Constraints for table `orgs_member`
 --
 ALTER TABLE `orgs_member`
-  ADD CONSTRAINT `orgs_member_ibfk_1` FOREIGN KEY (`id`) REFERENCES `orgs_user` (`id`);
+  ADD CONSTRAINT `orgs_member_ibfk_1` FOREIGN KEY (`orgs_id`) REFERENCES `orgs_user` (`id`);
 
 --
 -- Constraints for table `orgs_position`
