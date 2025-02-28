@@ -1333,27 +1333,6 @@ a{
     position: relative;
 
  }
- .orgs-content .orgs-header i{
-    font-size: 1.8rem;
-    color: #333;
-    cursor: pointer;
-    transition: color 0.3s ease;
-    border: var(--main-border);
- }
- .notification-count {
-    position: absolute;
-    background-color: #ff5733;
-    color: white;
-    right: -10px;
-    top: -10px;
-    font-size: 0.8rem;
-    font-weight: bold;
-    padding: 2px;
-    border-radius: 50%;
-    min-width: 20px;
-    text-align: center;
-    border: var(--main-border);
-}
 
 
 .error {
@@ -1383,26 +1362,7 @@ a{
 }
 
 
-#notification-box.show {
-    display: block;
-    opacity: 1;
-    transform: translateY(0);
-}
 
-.notification-box {
-    position: absolute;
-    top: 50px; 
-    right: 20px; /* Adjust the distance from the right edge */
-    width: 250px;
-    padding: 15px;
-    background-color: #fff;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    opacity: 0; /* Initially hidden */
-    transform: translateY(-20px); /* Slightly above the final position */
-    transition: opacity 0.3s ease, transform 0.3s ease;
-}
 
 /* Close button style */
 .close-btn {

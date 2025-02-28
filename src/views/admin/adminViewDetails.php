@@ -23,7 +23,6 @@ function hasConflict($conn, $building_name, $room_number, $date_start, $time_sta
                                       OR (er.start_time >= ? AND er.start_time < ?)  
                                       OR (er.end_time > ? AND er.end_time <= ?)    
                                   )");
-
         $stmt->execute([$building_name, $room_number, $date_start, $time_start, $time_end, $time_start, $time_end, $time_start, $time_end]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $e) {
@@ -77,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $room_number = $_POST['room_number'] ?? '';
     $date_start = $_POST['date_start'] ?? '';
     $time_start = $_POST['time_start'] ?? '';
-    $time_end = $_POST['end_time'] ?? '';
+    $time_end = $_POST['time_end'] ?? '';
     $status = $_POST['action'];
     $comment = $_POST['comment'] ?? '';
     $equipments = $eventDetails['equipments'] ?? [];
@@ -97,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $messageType = 'success';
 
                 if ($organizationName) {
-                    sendNotification($organizationName, "Your event '{$eventDetails['event_name']}' has been approved.");
+                    sendNotification($conn, $event_id, $organizationName, "Your event '{$eventDetails['event_name']}' has been approved.");
                 }
 
                 header("Location: router.php?page=adminManagement");
@@ -119,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $messageType = 'success';
 
             if ($organizationName) {
-                sendNotification($organizationName, "Your event '{$eventDetails['event_name']}' has been revised: {$comment}.");
+                sendNotification($conn, $event_id, $organizationName, "Your event '{$eventDetails['event_name']}' has been revised: {$comment}.");
             }
 
             header("Location: router.php?page=adminManagement");
@@ -131,23 +130,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     }
 }
 
-function sendNotification($organizationName, $notificationMessage) {
-    echo "Sending notification to {$organizationName}: {$notificationMessage}";
+
+function sendNotification($conn, $event_id, $organizationName, $notificationMessage) {
+    try {
+        // Fetch the orgs_user.id instead of user_id
+        $stmt = $conn->prepare("SELECT id FROM orgs_user WHERE organization_name = ?");
+        $stmt->execute([$organizationName]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($user) {
+            $org_user_id = $user['id']; // Correct field name
+            $stmt = $conn->prepare("INSERT INTO notifications (org_user_id, event_id, message, status, created_at) 
+                                    VALUES (?, ?, ?, 'unread', NOW())");
+            $stmt->execute([$org_user_id, $event_id, $notificationMessage]);
+        } else {
+            error_log("❌ Organization not found: " . $organizationName);
+        }
+    } catch (Exception $e) {
+        error_log("❌ Error sending notification: " . $e->getMessage());
+    }
 }
+
+
 ?>
 
-
+<!-- Alert Message -->
 <?php if ($message): ?>
-    <div id="alertMessage" class="alert <?php echo $messageType; ?>">
-        <?php echo htmlspecialchars($message); ?>
-    </div>
-<?php endif; ?>
-
-
-
-
-<?php if ($message): ?>
-    <div id="alertMessage" class="alert <?php echo $messageType; ?>">
+    <div id="alertMessage" class="alert <?php echo htmlspecialchars($messageType); ?>">
         <?php echo htmlspecialchars($message); ?>
     </div>
 <?php endif; ?>
