@@ -46,6 +46,9 @@ if (!$selectedEvent) {
         top:  -5px;
         width: 100%;
     }
+    .equipment {
+        display: none !important;
+    }
 }
 
 </style>
@@ -124,7 +127,7 @@ if (!$selectedEvent) {
                             <label for="specific_location">F. Specific Room or Area (optional):</label>
                             <input type="text" id="specific_location" name="specific_location" value="<?php echo htmlspecialchars($selectedEvent['specific_location']); ?>" readonly>
                         </div>
-                        <div class="form-col">
+                        <div class="form-col equipment">
                             <label for="equipments">Select Equipment</label>
                             <div class="equipment-list">
                                 <ul>

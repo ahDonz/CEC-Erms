@@ -110,10 +110,9 @@ include './public/component/header.php';
                     <h3>Positions:</h3>
 
                     <div class="list">
-                            <?php if (isset($deleteMessage)) echo "<p>$deleteMessage</p>"; ?>
-                            <?php if (isset($errorMessage)) echo "<p>$errorMessage</p>"; ?>
+                        <?php if (isset($deleteMessage)) echo "<p>$deleteMessage</p>"; ?>
+                        <?php if (isset($errorMessage)) echo "<p>$errorMessage</p>"; ?>
                             
-                        
                             <?php if (isset($positions) && is_array($positions) && !empty($positions)): ?>
                                 <?php foreach ($positions as $position): ?>
                                     <div class="position-item">
@@ -149,45 +148,46 @@ include './public/component/header.php';
                         </div>
                     </div>
                     <?php include './public/includes/modal/addpositionModal.php' ?>
-                    <div class="table-position">
-                    <table>
-                        <thead>
-                            <tr>   
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Position</th>
-                                <th>Email</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (count($members) > 0): ?>
-                                <?php $counter = 1; // Initialize counter ?>
-                                <?php foreach ($members as $member): ?>
-                                    <tr>
-                                        <td><?php echo $counter++; ?></td> <!-- Incremental ID number -->
-                                        <td><?php echo htmlspecialchars($member['name']); ?></td> <!-- Using sanitized data -->
-                                        <td><?php echo htmlspecialchars($member['position']); ?></td> <!-- Using sanitized data -->
-                                        <td><?php echo htmlspecialchars($member['email']); ?></td> <!-- Using sanitized data -->
-                                        <td class="positionBtn">
+                    <div class="member-position">
+                        <?php if (count($members) > 0): ?>
+                            <?php foreach ($members as $member): ?>
+                                <div class="members">
+                                    <img src="<?php 
+                                        $imageFile = !empty($member['image']) ? $member['image'] : 'default.png'; 
+                                        echo 'public/asset/img/memberUploads/' . basename($imageFile); 
+                                    ?>" >
+
+                                    <div class="member-info">
+                                        <h2><?php echo htmlspecialchars($member['name']); ?></h2>
+                                        <p><?php echo htmlspecialchars($member['position']); ?></p>
+                                        <div class="info-btn">
+                                            <!-- View Button with Data Attributes -->
+                                            <button class="view-btn"
+                                                data-name="<?php echo htmlspecialchars($member['name']); ?>"
+                                                data-position="<?php echo htmlspecialchars($member['position']); ?>"
+                                                data-email="<?php echo htmlspecialchars($member['email']); ?>"
+                                                data-number="<?php echo htmlspecialchars($member['phone_number']); ?>"
+                                                data-address="<?php echo htmlspecialchars($member['address']); ?>"
+                                                data-image="<?php echo !empty($member['image']) ? 'public/asset/img/memberUploads/' . htmlspecialchars($member['image']) : 'public/asset/img/memberUploads/default.png'; ?>"
+                                            >
+                                                <i class="fa fa-eye"></i> View
+                                            </button>
+
+                                            <!-- Delete Form -->
                                             <form method="POST" action="" style="display:inline;">
                                                 <input type="hidden" name="member_id" value="<?php echo $member['id']; ?>">
-                                                <button type="submit" class="delete-btn"><i class="fas fa-trash-alt"></i> </button> <!-- Delete button -->
+                                                <button type="submit" class="delete-btn"><i class="fa fa-trash"></i> Delete</button>
                                             </form>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <tr>
-                                    <td colspan="5">No members found.</td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-
-
-
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <p>No members found.</p>
+                        <?php endif; ?>
                     </div>
+
+                  <?php  include'./public/includes/modal/addPositionMember.php' ?>
 
                 </div>
             </div>
@@ -278,6 +278,54 @@ window.onclick = function(event) {
             }
         });
     });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const modal = document.getElementById("infoPositionModal");
+        const closeModal = document.querySelector(".close");
+        const modalName = document.getElementById("modal-name");
+        const modalPosition = document.getElementById("modal-position");
+
+        document.querySelectorAll(".view-btn").forEach(button => {
+            button.addEventListener("click", function () {
+                modal.style.display = "block";
+            });
+        });
+
+        closeModal.addEventListener("click", function () {
+            modal.style.display = "none";
+        });
+
+        window.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        });
+    });
+
+
+    document.querySelectorAll('.view-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            document.getElementById('modalImage').src = this.dataset.image;
+            document.getElementById('modalName').value = this.dataset.name;
+            document.getElementById('modalPosition').value = this.dataset.position;
+            document.getElementById('modalEmail').value = this.dataset.email;
+            document.getElementById('modalNumber').value = this.dataset.number;
+            document.getElementById('modalAddress').value = this.dataset.address;
+            document.getElementById('infoPositionModal').style.display = 'block';
+        });
+    });
+
+    // Function to close modal
+    function closeModal() {
+        document.getElementById('infoPositionModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            closeModal();
+        }
+    };
 </script>
 </body>
 </html>

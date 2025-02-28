@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name']))
                     <div class="info-graph">
                     <div class="graph-orgs">
                         <div class="graph-img">
-                            <img id="org-img" src="./public/asset/img/default.png" alt="">
+                            <img id="org-img" src="./public/asset/img/defaultInc.png" alt="">
 
                             <?php include'./public/includes/modal/createOrgs.php' ?>
                             
@@ -155,7 +155,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['organization_name']))
                             ?>
                             <div class="status-request">    
                             <h2><?php echo $totalEvents['all']; ?></h2>
-                            <p> WTotal Events</p>
+                            <p> Organization </p>
+                            </div>
+                            <div class="status-request">    
+                            <h2><?php echo $totalEvents['all']; ?></h2>
+                            <p> Departments</p>
                             </div>
 
                         </div>
