@@ -162,6 +162,7 @@
     display: none;
 }
 
+
 .unique-tab-pane.active {
     display: block;
 }
@@ -420,3 +421,5 @@ button {
 #infoPositionModal .info input:focus {
     border-color: #007bff;
 }
+
+

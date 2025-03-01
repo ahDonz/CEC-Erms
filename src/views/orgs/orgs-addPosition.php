@@ -297,7 +297,7 @@ window.onclick = function(event) {
 
         window.addEventListener("click", function (event) {
             if (event.target === modal) {
-                modal.style.display = "none";
+                modal.style.display = "none";   
             }
         });
     });
@@ -326,6 +326,9 @@ window.onclick = function(event) {
             closeModal();
         }
     };
+    function closeModalPosition(){
+        document.getElementById('deleteModal').style.display = 'none';
+    }
 </script>
 </body>
 </html>

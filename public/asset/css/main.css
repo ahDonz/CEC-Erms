@@ -1401,7 +1401,8 @@ a{
  
  .orgs-content .orgs-member{
     border: var(--main-border);
-    height: 320px;
+    height: 350px;
+    background-color: #ddd;
     display: flex;
     justify-content: space-around;
     flex-direction: column;
@@ -1433,6 +1434,7 @@ a{
     width:98%;
     height: 40vh;
     padding: 5px;
+    margin-left: 5px;
     font-size: 20px;
     overflow-x: hidden;
     scrollbar-width: thin;
@@ -1823,9 +1825,10 @@ a{
 }
 .orgs_account_extension .orgs-position .list-position .list {
     height: 50vh;
+    margin-left: 10px;
     width: 99%;
-    border: var(--main-border);
     overflow-x: hidden;
+    border: 2px solid #ddd;
     overflow-y: scroll;
 }
 
@@ -1848,6 +1851,7 @@ a{
 
 .orgs_account_extension .orgs-position .list-position  .list p{
      text-transform: capitalize;
+     margin: 10px 5px;
 
 }
 
@@ -1889,6 +1893,7 @@ a{
     gap: 8px; 
     height: 65vh;
     overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-width: thin;
     scrollbar-color: #aaa #f1f1f1;
     border: var(--main-border);
@@ -1913,8 +1918,8 @@ a{
 
     
 .orgs-position .position-list .member-position .members{
-    width: 270px;
-    height: 250px;
+    width: 280px;
+    height: 280px;
     margin: 12px 10px;
     display: flex;
     border: 2px solid #ddd;
@@ -1925,13 +1930,13 @@ a{
     border-radius: 20px;
 }
 .orgs-position .position-list .member-position .members h2{
-    font-size: 19px;
+    font-size: 14px;
     margin-top: 5px;
     letter-spacing: 1px;
     text-transform: uppercase;
 }
 .orgs-position .position-list .member-position .members p{
-    font-size: 16px;
+    font-size: 12px;
 }
 
 

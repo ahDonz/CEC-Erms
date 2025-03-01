@@ -14,6 +14,6 @@
 <div class="modal" id="deleteModal">
     <div class="modal-content">
         <p id="modal-message"></p>
-        <button id="okayButton" onclick="closeModal()">Okay</button>
+        <button id="okayButton" onclick="closeModalPosition()">Okay</button>
     </div>
 </div>
